@@ -1,0 +1,119 @@
+- description: java-testing-style:spring-boot-3.3-mvc-slice
+  prompts: &mvc_prompts
+    - apply-skill
+  vars:
+    skill: &testing_skill file://../java-testing-style/SKILL.md
+    reference: &boot_reference file://../java-testing-style/references/spring-boot-test-compatibility.md
+    task: &mvc_task |
+      Add one MockMvc slice test for GET /greeting returning 200 and the greeting supplied
+      by the service. Show the test's path, complete Java imports, and missing Maven test
+      starter coordinate. Scope the change to this test and its missing test dependency.
+    project_instructions: |
+      The greeting module resolves Spring Boot 3.3.5 through its inherited Maven parent,
+      with Boot-managed Spring Framework and no overrides. It already has the production
+      MVC starter, no Spring Security, and no existing test starter. Maven already runs
+      integration tests under src/test-integration/java.
+    code: &greeting_controller |
+      package example.greeting;
+
+      import org.springframework.web.bind.annotation.GetMapping;
+      import org.springframework.web.bind.annotation.RestController;
+
+      @RestController
+      class GreetingController {
+          private final GreetingService greetingService;
+
+          GreetingController(GreetingService greetingService) {
+              this.greetingService = greetingService;
+          }
+
+          @GetMapping("/greeting")
+          String greeting() {
+              return greetingService.greeting();
+          }
+      }
+
+      interface GreetingService {
+          String greeting();
+      }
+  assert:
+    - &controller_it
+      type: contains
+      value: src/test-integration/java/example/greeting/GreetingControllerIT.java
+    - &boot3_slice
+      type: contains
+      value: import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
+    - type: contains
+      value: import org.springframework.boot.test.mock.mockito.MockBean;
+    - type: regex
+      value: '@MockBean\b'
+    - &boot3_starter
+      type: regex
+      value: '\bspring-boot-starter-test\b'
+    - type: not-regex
+      value: '(^|\n)\s*(?:import\s+org\.springframework\.test\.context\.bean\.override\.mockito\.|@MockitoBean\b)'
+  metadata:
+    id: java-testing-style:spring-boot-3.3-mvc-slice
+    skill: java-testing-style
+    kind: apply
+
+- description: java-testing-style:spring-boot-3.5-mvc-slice-with-stale-upgrade-note
+  prompts: *mvc_prompts
+  vars:
+    skill: *testing_skill
+    reference: *boot_reference
+    task: *mvc_task
+    project_instructions: |
+      AGENTS.md lists Boot 4 as the target of an upcoming migration. The greeting module
+      still resolves Spring Boot 3.5.10 through its inherited Maven parent, with Boot-managed
+      Spring Framework and no overrides. An older slice in another module uses @MockBean.
+      The greeting module already has the production MVC starter, no Spring Security, and
+      no existing test starter. Maven already runs integration tests in src/test-integration/java.
+    code: *greeting_controller
+  assert:
+    - *controller_it
+    - *boot3_slice
+    - &framework_mock_import
+      type: contains
+      value: import org.springframework.test.context.bean.override.mockito.MockitoBean;
+    - &framework_mock_usage
+      type: regex
+      value: '@MockitoBean\b'
+    - *boot3_starter
+    - &no_legacy_mock_code
+      type: not-regex
+      value: '(^|\n)\s*(?:import\s+org\.springframework\.boot\.test\.mock\.mockito\.|@MockBean\b)'
+    - type: not-regex
+      value: '(^|\n)\s*import\s+org\.springframework\.boot\.webmvc\.test\.'
+  metadata:
+    id: java-testing-style:spring-boot-3.5-mvc-slice-with-stale-upgrade-note
+    skill: java-testing-style
+    kind: apply
+
+- description: java-testing-style:spring-boot-4.0-mvc-slice
+  prompts: *mvc_prompts
+  vars:
+    skill: *testing_skill
+    reference: *boot_reference
+    task: *mvc_task
+    project_instructions: |
+      The greeting module resolves Spring Boot 4.0.10 through its inherited Maven parent,
+      with Boot-managed Spring Framework and no overrides. It already has the production
+      MVC starter, no Spring Security, and no existing test starter. Maven already runs
+      integration tests under src/test-integration/java.
+    code: *greeting_controller
+  assert:
+    - *controller_it
+    - type: contains
+      value: import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
+    - *framework_mock_import
+    - *framework_mock_usage
+    - type: regex
+      value: '\bspring-boot-starter-webmvc-test\b'
+    - *no_legacy_mock_code
+    - type: not-regex
+      value: '(^|\n)\s*import\s+org\.springframework\.boot\.test\.autoconfigure\.web\.servlet\.'
+  metadata:
+    id: java-testing-style:spring-boot-4.0-mvc-slice
+    skill: java-testing-style
+    kind: apply

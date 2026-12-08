@@ -164,6 +164,8 @@ var actual = assertThrows(RuntimeException.class, () -> sut.load(locales));
 
 ## Integration Tests
 
+When choosing Spring Boot test starters, slice imports, or Spring context bean overrides, use the [Spring Boot test compatibility reference](references/spring-boot-test-compatibility.md) for the target module's build. The naming, source-set, and boundary rules below still apply.
+
 - Place integration tests at technical boundaries where framework or infrastructure behavior is the risk. For request/response applications, use controller ITs for HTTP, authentication, authorization, binding, serialization, and request-level transaction behavior, and repository ITs for persistence. External client adapters may have ITs with stable realistic infrastructure such as Testcontainers or Localstack; this does not extend integration testing to intermediate service layers.
 - Use unit tests instead for external systems that cannot be exercised stably and realistically.
 - Keep lightweight unit tests in `src/test/java`.

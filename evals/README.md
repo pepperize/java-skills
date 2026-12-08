@@ -8,7 +8,7 @@ The cases load each skill from the repository's existing `SKILL.md` files throug
 
 The suite focuses on concrete decisions, including cases where a rule should not trigger a refactor:
 
-- `java-testing-style`: parameterized Bean Validation tests, JUnit Jupiter assertions, naming, and real security-boundary coverage.
+- `java-testing-style`: parameterized Bean Validation tests, JUnit Jupiter assertions, naming, real security-boundary coverage, and MVC slice imports, starters, and bean overrides on Boot 3.3, 3.5, and 4.0.
 - `java-readable-code`: `Optional`, test-only API, complete local operations, shared side-effect-free specifications, responsibility-based factory naming, untracked-file review, and inspectable composition.
 - `java-solid-review`: material design self-review, duplicated knowledge, and correct designs that should remain unchanged.
 - `java-logging-exceptions`: owned construction failures, direct exception construction at detection and translation sites, narrow catch scope, and proven persistence conflicts across real transaction boundaries.
