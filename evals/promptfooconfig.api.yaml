@@ -1,8 +1,8 @@
 description: Practical evals for Java agent skills using OpenAI API billing
 
 env:
-  EVAL_PROVIDER: "{{ env.PROMPTFOO_EVAL_PROVIDER | default('openai:chat:gpt-5.5', true) }}"
-  GRADER_PROVIDER: "{{ env.PROMPTFOO_GRADER_PROVIDER | default(env.PROMPTFOO_EVAL_PROVIDER | default('openai:chat:gpt-5.5', true), true) }}"
+  EVAL_PROVIDER: "{{ env.PROMPTFOO_EVAL_PROVIDER | default('openai:chat:gpt-6.2-sol', true) }}"
+  GRADER_PROVIDER: "{{ env.PROMPTFOO_GRADER_PROVIDER | default(env.PROMPTFOO_EVAL_PROVIDER | default('openai:chat:gpt-6.2-sol', true), true) }}"
 
 prompts:
   - id: file://prompts/apply-skill.md

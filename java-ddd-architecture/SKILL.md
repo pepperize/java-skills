@@ -23,12 +23,12 @@ Follow the DDD rules in the project's own instruction files and domain docs.
 
 When adding or refactoring services, read [service boundaries and good/bad examples](references/service-boundaries.md).
 
-- Application services execute use cases. Accept application input DTOs, coordinate repositories, domain services and factories, and return application output DTOs. Keep HTTP mechanisms and client transport types outside their contracts. For resource operations, follow [java-api-endpoints](../java-api-endpoints/SKILL.md#responsibilities-and-naming).
+- Application services execute use cases. Accept application input DTOs, coordinate repositories, domain services and factories, and return application output DTOs. Keep client transport types outside their contracts. Transport-independent use cases also remain free of HTTP-specific types. For an explicitly REST-facing application service, follow the [REST application service failure contract](../java-api-endpoints/SKILL.md#rest-application-service-failure-contract).
 - Domain services implement business behavior using domain models and value objects. Follow this collection's anemic-model convention: put business operations in purpose-named domain services, not in controller or application orchestration code. Domain services do not accept application request DTOs or construct public output DTOs.
 - The application service loads the required domain models, invokes domain behavior, persists changes and constructs output. Domain services are collaborators for business behavior, not a mandatory extra step in every repository call.
 - Keep transaction orchestration in the application service and technical communication in infrastructure. Domain services do not depend on servlet, Spring Security, HTTP response, ORM-operation or vendor-client APIs.
 - Keep resource application-service names such as `UserService` and purpose-based domain-service names such as `ProductPricingService`. Their packages establish application/domain ownership; Spring's `@Service` annotation does not establish that distinction.
-- Throw meaningful exceptions where the failed condition is detected and owned. Do not return exception objects or catch domain exceptions merely to replace them with HTTP responses. Follow `java-logging-exceptions` for translation and failure-policy ownership.
+- Throw meaningful exceptions where the failed condition is detected and owned. The REST-facing application service translates documented failures it owns into the established Problem Details exception. Follow `java-logging-exceptions` for failure-policy ownership.
 
 ## Repository Contracts
 

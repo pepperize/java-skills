@@ -3,7 +3,8 @@ description: Practical evals for Java agent skills
 env:
   EVAL_PROVIDER: "{{ env.PROMPTFOO_EVAL_PROVIDER | default('file://providers/codex-cli-auth.mjs', true) }}"
   GRADER_PROVIDER: "{{ env.PROMPTFOO_GRADER_PROVIDER | default(env.PROMPTFOO_EVAL_PROVIDER | default('file://providers/codex-cli-auth.mjs', true), true) }}"
-  CODEX_MODEL: "{{ env.PROMPTFOO_CODEX_MODEL | default('gpt-5.5', true) }}"
+  CODEX_MODEL: "{{ env.PROMPTFOO_CODEX_MODEL | default('gpt-6.2-sol', true) }}"
+  CODEX_CLI: "{{ env.PROMPTFOO_CODEX_PATH | default('codex', true) }}"
 
 prompts:
   - id: file://prompts/apply-skill.md
@@ -16,6 +17,7 @@ providers:
     config: &codex_config
       working_dir: ..
       model: "{{ env.CODEX_MODEL }}"
+      codex_path_override: "{{ env.CODEX_CLI }}"
       sandbox_mode: read-only
       approval_policy: never
       network_access_enabled: false

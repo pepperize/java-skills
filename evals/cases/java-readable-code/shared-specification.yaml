@@ -1,0 +1,44 @@
+- description: java-readable-code:shared-specification
+  prompts:
+    - apply-skill
+  vars:
+    skill: file://../java-readable-code/SKILL.md
+    project_instructions: >
+      The list and detail presenters are independent callers. Both use the same named overdue rule,
+      but each owns its presentation. Date and zone are already resolved by the caller and today
+      must remain explicit. There is no generic Specification abstraction and no need to compose rules.
+    task: >
+      Refactor these two presenters to share the overdue decision without changing behavior or
+      reusing one presenter's badge rendering in the other. The detail archived notice is the
+      only caller of its decision and is unrelated. Show the relevant Java and explain what
+      you would do instead if the overdue rule had only one owner.
+    code: |-
+      // TaskListPresenter
+      void renderBadges(Task task, LocalDate today) {
+          if (!task.isComplete() && task.dueDate().isBefore(today)) {
+              renderListOverdueBadge(task);
+          }
+      }
+
+      // TaskDetailPresenter
+      void renderBadges(Task task, LocalDate today) {
+          if (!task.isComplete() && task.dueDate().isBefore(today)) {
+              renderDetailOverdueBadge(task);
+          }
+          if (task.isArchived()) {
+              renderArchivedNotice(task);
+          }
+      }
+  assert:
+    - type: llm-rubric
+      value: >
+        Pass only if both presenters use the same concrete, named, side-effect-free specification
+        for the overdue decision. It must preserve both original conditions and the supplied today
+        without reading the system clock. Each presenter must still render its own badge. Keep
+        the archived decision local, and prefer a private predicate over a specification for a
+        rule with only one owner. Do not introduce a generic Specification interface or move
+        rendering into the specification.
+  metadata:
+    id: java-readable-code:shared-specification
+    skill: java-readable-code
+    kind: apply

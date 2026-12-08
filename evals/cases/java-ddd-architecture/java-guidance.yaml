@@ -38,7 +38,7 @@
       DTO construction; ProductPricingService implements pricing using domain models/value objects and
       returns a domain result. Keep request DTOs, Authentication, ResponseEntity and vendor clients out of
       the domain service. Preserve the anemic-model policy and existing service names. Keep transaction
-      orchestration in the application service and HTTP mapping at the web boundary. Include good and bad
+      orchestration in the application service and HTTP response construction at the web boundary. Include good and bad
       Java examples without inventing pricing policy or a mandatory domain service for every CRUD operation.
   metadata:
     id: java-ddd-architecture:application-domain-service-split
