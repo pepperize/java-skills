@@ -22,7 +22,7 @@ HTTP request
   -> Spring MVC: response handling and serialization
 ```
 
-Spring MVC constructs controller arguments after the servlet filters, not inside a DTO-building filter. `@RequestBody` uses an `HttpMessageConverter`; `@ModelAttribute` uses data binding. Configured Bean Validation runs during MVC processing before the handler body, with explicit `BindingResult` handling for form flows where required. Request authorization and method authorization are distinct; `@PreAuthorize` uses method interception. Use [java-spring-security](../java-spring-security/SKILL.md) for their policy and composition.
+Spring MVC constructs controller arguments after the servlet filters, not inside a DTO-building filter. `@RequestBody` uses an `HttpMessageConverter`; `@ModelAttribute` uses data binding. Configured Bean Validation runs during MVC processing before the handler body, with explicit `BindingResult` handling for form flows where required. Request authorization and method authorization are distinct; `@PreAuthorize` uses method interception. For authorization policy, consult `java-spring-security` when available.
 
 Good: let MVC resolve and validate the DTO, then call application code.
 

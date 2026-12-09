@@ -1,0 +1,57 @@
+description: Measure what Acme's local policy adds to shared Java guidance
+
+prompts:
+  - id: file://benchmarks/acme-local-skill/prompt.md
+    label: acme-local-skill
+
+providers:
+  - id: file://providers/codex-cli-auth.mjs
+    config:
+      working_dir: "{{ env.ACME_BENCHMARK_HOME }}/workspace"
+      codex_home: "{{ env.ACME_BENCHMARK_HOME }}/codex"
+      skip_git_repo_check: true
+      model: "{{ env.PROMPTFOO_CODEX_MODEL | default('gpt-6.2-sol', true) }}"
+      model_reasoning_effort: low
+      codex_path_override: "{{ env.PROMPTFOO_CODEX_PATH | default('codex', true) }}"
+      sandbox_mode: read-only
+      approval_policy: never
+      network_access_enabled: false
+      web_search_enabled: false
+      cli_env:
+        HOME: "{{ env.ACME_BENCHMARK_HOME }}"
+      codex_config:
+        features:
+          apps: false
+          plugins: false
+          shell_tool: false
+          skip_host_skill_discovery: true
+      output_schema:
+        type: object
+        properties:
+          advice: {type: string}
+        required: [advice]
+        additionalProperties: false
+
+defaultTest:
+  options:
+    disableConversationVar: true
+  vars:
+    arm: [shared-only, with-local]
+    shared: file://../java-request-validation/SKILL.md
+    reference: file://../java-request-validation/references/error-contracts.md
+    local: file://benchmarks/acme-local-skill/skills/acme-problem-rollout/SKILL.example.md
+    legacy_factory: file://../examples/custom-starter-override/src/main/java/com/acme/platform/web/AcmeProblemFactory.java
+    current_factory: file://benchmarks/acme-local-skill/fixtures/AcmeProblemFactoryV2.java
+    controller: file://benchmarks/acme-local-skill/fixtures/ContactValidationController.java
+
+tests:
+  - description: partner-validation
+    vars:
+      audience: partners
+    assert:
+      - type: is-json
+  - description: staff-validation
+    vars:
+      audience: staff
+    assert:
+      - type: is-json

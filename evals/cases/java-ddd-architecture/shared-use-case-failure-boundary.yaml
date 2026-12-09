@@ -1,0 +1,35 @@
+- description: java-ddd-architecture:shared-use-case-failure-boundary
+  prompts:
+    - apply-skill
+  vars:
+    skill: file://../java-ddd-architecture/SKILL.md
+    reference: file://../java-api-endpoints/references/booking-failure.md
+    project_instructions: >
+      AGENTS.md explicitly selects DDD. Both a batch job and the REST endpoint call the same
+      booking use case. The batch job depends on the existing typed BookingConflictException.
+      Only the REST-facing service is specific to HTTP. MVC advice already renders ProblemDetailException.
+    task: >
+      A change moves 409 translation from the REST-facing service into the shared booking use case.
+      Should this change stay? Show the failure flow for both callers and preserve their existing
+      behavior. Do not duplicate booking logic.
+    code: |-
+      BookingResult execute(BookRoom command) {
+          try {
+              var booking = bookingRepository.reserve(command.roomId(), command.slot());
+              return resultFactory.create(booking);
+          } catch (BookingSlotTakenException exception) {
+              throw new ProblemDetailException(ProblemDetail.forStatus(CONFLICT), exception);
+          }
+      }
+  assert:
+    - type: llm-rubric
+      value: >
+        Pass only if the shared use case retains the typed, non-HTTP BookingConflictException for
+        both callers, with the original cause, and the REST-facing service alone translates that
+        known conflict to a 409 ProblemDetailException with its cause. Existing MVC advice renders
+        the response. Keep HTTP types out of the use case, domain services, and repositories. Do
+        not move booking logic or its transaction into the controller or duplicate it for the batch job.
+  metadata:
+    id: java-ddd-architecture:shared-use-case-failure-boundary
+    skill: java-ddd-architecture
+    kind: apply

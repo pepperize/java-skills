@@ -19,6 +19,8 @@ Keep orchestration at one level of abstraction. Extract a complete meaningful op
 
 Prefer a private method when an operation belongs to one owner. Introduce a collaborator when an independent responsibility, actual reuse, complexity, or composition benefit justifies it. Returning an object does not by itself require a factory class. Leave ordinary expressions inline when extraction would only add indirection.
 
+When independent callers use the same named rule to decide whether to act, consider a concrete Specification. This applies to presentation as well as validation. For example, a list view and a detail view can use `taskIsOverdue.isSatisfiedBy(task)` to decide whether to show an overdue badge, while each view renders the badge itself. Keep the specification side-effect free and the action at the call site. Prefer a private predicate for a rule with one owner. Use a generic specification interface only when the project already uses one for that purpose or callers need composition or interchangeability.
+
 Do not extract helpers to hide exception translation or recovery policy from the operation that owns it. Apply the exception policy ownership rules and good/bad examples in `java-logging-exceptions` before extracting a `try/catch` from orchestration.
 
 For before/after Java examples, read [orchestration and composition](references/orchestration-and-composition.md) when refactoring complex orchestration or result construction. Local extraction must preserve input contracts and exception ownership under `java-request-validation` and `java-logging-exceptions`.
@@ -60,7 +62,7 @@ Identify the primary responsibility before choosing a class name. When that resp
 
 This naming rule does not require a new class for every construction operation. Retrieval, validation, rendering, and scalar generation retain their own roles even when they return objects. Preserve framework contracts, explicit project terminology, and established Java factories such as `of(...)` and `from(...)`.
 
-For REST resource work, follow [java-api-endpoints](../java-api-endpoints/SKILL.md#responsibilities-and-naming) for Controller -> Application Service -> Repository -> optional Client, request/output contracts and HTTP responses. Read its [worked flow and good/bad examples](../java-api-endpoints/references/user-endpoint.md#flow-and-contracts) when implementing or refactoring these collaborators. Follow existing Spring Data repository operation names, including `findById`, and declare only operations production callers need.
+For REST resource work, keep responsibilities explicit along Controller -> Application Service -> Repository -> optional Client. Consult `java-api-endpoints` when available for the worked flow, request/output contracts, and HTTP responses. Follow existing Spring Data repository operation names, including `findById`, and declare only operations production callers need.
 
 ## Hydrators
 

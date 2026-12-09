@@ -37,7 +37,7 @@ Configure `Secure`, `HttpOnly`, appropriate `SameSite`, and narrow cookie scope.
 
 Make account disablement, password reset/change, and privilege changes revoke or refresh affected access under an explicit freshness policy. A security version or active-session store can support server-side revocation; do not assume cached authorities refresh automatically. Stateless tokens require an explicit expiry/revocation strategy and documented stale-access window. Refresh tokens and provider-managed sessions follow their actual provider contracts rather than invented local session rules.
 
-For role/authority grants and revocations, [java-spring-security](../java-spring-security/SKILL.md#privilege-freshness) requires changes to take effect on the next request, including existing sessions and tokens. Token expiry alone cannot meet that requirement.
+Role and authority changes must take effect on the next request, including for existing sessions and tokens. Token expiry alone cannot meet that requirement. See “Privilege Freshness” in `java-spring-security` when available for authorization details.
 
 Keep CSRF protection for browser credentials that are automatically attached, including cookie-authenticated JSON requests. Preserve authenticated/recovery response cache policy and avoid leaking secrets through URLs beyond deliberately designed bearer links.
 

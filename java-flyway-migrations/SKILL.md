@@ -15,11 +15,11 @@ If a schema change is implied but not clearly required, ask before adding a migr
 
 ## Version Naming
 
-When adding Flyway migrations, use timestamp-based versions.
+When adding Flyway migrations, use timestamp-based versions in the format `VYYYYMMDD.HHmm__description.sql`. Separate the date and time with a dot, not an underscore.
 
 Use names like:
 
-`V20260414_1829__foo_bar.sql`
+`V20260414.1829__foo_bar.sql`
 
 Do not use sequential versions like:
 

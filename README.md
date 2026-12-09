@@ -2,6 +2,21 @@
 
 Reusable Java agent skills for applying company engineering standards across Java and Spring codebases.
 
+## Quick Start
+
+From your Java project's root, list the available skills or install just the testing skill with the [Skills CLI](https://github.com/vercel-labs/skills):
+
+```bash
+npx skills add pepperize/java-skills --list
+npx skills add pepperize/java-skills --skill java-testing-style
+```
+
+To select more skills or install the full collection, run `npx skills add pepperize/java-skills` and choose what to install. The CLI installs into the current project by default. To work from a checkout instead, see [Local Installation](#local-installation).
+
+Try asking your agent to add a MockMvc test to an existing Spring Boot controller. The testing skill checks the target module's actual Boot version before choosing the slice annotation import, mock override, and test starter. See the [Spring Boot testing guide](java-testing-style/references/spring-boot-test-compatibility.md) and its [Boot 3.3, 3.5, and 4.0 eval cases](evals/cases/java-testing-style/spring-boot-mvc-slice-compatibility.yaml).
+
+Install the collection if you want to use `java-agent-instructions` to set up suite-wide self-review. Its template routes agents to the relevant skills but does not install them.
+
 ## Skills
 
 - `java-readable-code`: readable orchestration, responsibility-based class/factory and dependency names, inspectable composition, and `Optional` usage.
@@ -73,3 +88,20 @@ This project is licensed under the Apache License 2.0. You may use, copy, modify
 Attribution is appreciated via a link back to the original repository: https://github.com/pepperize/java-skills.
 
 The skill collection is provided "as is", without warranties or conditions of any kind. As summarized from the Apache License 2.0 disclaimer and limitation of liability, except where required by applicable law or agreed in writing, Pepperize UG is not responsible for harm, damages, or losses arising from use of the skill collection.
+
+## Enterprise Customization & Consulting
+
+This repository captures opinionated baseline conventions for modern Java and Spring Boot. In larger engineering organizations, however, AI coding agents often struggle when baseline framework rules collide with internal platform standards – such as proprietary Spring Boot starters, custom security filters, legacy monolith boundaries, or strict compliance requirements.
+
+Instead of forking these skills, you can layer company-specific overrides on top of the baseline rules and enforce them with deterministic build checks. [See a working example](examples/custom-starter-override/README.md) pairing an internal error-factory rule (`java-request-validation`) with ArchUnit and MockMvc verification.
+
+In the Acme benchmark, all eight generated patches passed their HTTP contract checks. The local skill improved factory-policy compliance from **2/4 to 4/4** by telling the model which platform factory staff routes must use. [See the benchmark and run record](evals/benchmarks/acme-local-skill/README.md#result).
+
+The team at **[Pepperize](https://pepperize.com)** helps platform teams and Java architects encode their standards in agent skills and verify specific rules in CI:
+
+* **Custom Internal Skill Suites:** Codify your proprietary Spring starters, domain boundaries, internal API standards, and messaging conventions into private `SKILL.md` modules.
+* **Deterministic CI Guardrails:** Pair your agent skills with **ArchUnit** fitness functions, **Checkstyle/SpotBugs** rules, and **OpenRewrite** recipes so generated PRs are verified automatically before human review.
+* **Reproducible Eval Pipelines:** Build and maintain model-agnostic `evals/` suites to benchmark agent adherence across Java/Spring upgrades and prevent prompt drift.
+* **Agentic Readiness Workshops:** Half-day or multi-day architecture reviews with your Staff Engineers and Platform Leads to audit existing `AGENTS.md` / `CLAUDE.md` setups and eliminate AI-induced technical debt.
+
+**Evaluating this for your engineering org?** [Get in touch with Pepperize](https://pepperize.com) or reach out via GitHub to discuss an architecture workshop or custom skill buildout.

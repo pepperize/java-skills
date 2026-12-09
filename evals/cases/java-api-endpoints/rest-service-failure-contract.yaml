@@ -1,0 +1,45 @@
+- description: java-api-endpoints:rest-service-failure-contract
+  prompts:
+    - apply-skill
+  vars:
+    skill: file://../java-api-endpoints/SKILL.md
+    reference: file://../java-api-endpoints/references/booking-failure.md
+    project_instructions: >
+      Spring MVC has existing advice that renders ProblemDetailException. BookingRestService serves
+      only the REST endpoint. The repository documents BookingSlotTakenException for a slot conflict.
+      Other repository and DTO construction failures are technical. Assume this conflict is observable
+      during the repository call.
+    task: >
+      Correct this booking flow. Show the controller and application service. A completed booking returns
+      HTTP 201 and a public BookingDto constructed from the saved booking. A taken slot returns HTTP 409.
+      Preserve the existing advice and do not change the repository contract.
+    code: |-
+      @PostMapping("/bookings")
+      BookingDto postBooking(@Valid @RequestBody CreateBookingRequest request) {
+          try {
+              return bookingDtoFactory.create(bookingService.book(request.roomId(), request.slot()));
+          } catch (RuntimeException exception) {
+              throw new ProblemDetailException(ProblemDetail.forStatus(CONFLICT), exception);
+          }
+      }
+
+      Booking book(long roomId, TimeSlot slot) {
+          return bookingRepository.create(roomId, slot);
+      }
+  assert:
+    - type: regex
+      value: '\bthrow\s+new\s+ProblemDetailException\s*\('
+    - type: not-regex
+      value: '\bcatch\s*\(\s*(?:RuntimeException|Exception|Throwable)\b'
+    - type: llm-rubric
+      value: >
+        Pass only if the REST service calls the repository and constructs the public DTO together
+        inside the try, catches only BookingSlotTakenException, and directly throws a 409
+        ProblemDetailException with the caught exception as its cause. Unexpected repository and
+        DTO failures must propagate. The controller binds and validates the input, delegates, and
+        supplies HTTP 201. Existing MVC advice renders the error. Fail if the controller translates
+        the conflict itself, or if the repository knows about Problem Details.
+  metadata:
+    id: java-api-endpoints:rest-service-failure-contract
+    skill: java-api-endpoints
+    kind: apply

@@ -51,7 +51,7 @@ The authority names the operation, not the handler's HTTP verb. A handler named 
 
 Authentication and request-level authorization use the configured servlet `SecurityFilterChain`. Controller `@PreAuthorize` uses method-security interception. Enable method security with `@EnableMethodSecurity` in the existing security configuration and verify actual interception; annotations alone do not secure a handler.
 
-Spring MVC binds/deserializes and validates controller DTO arguments after the servlet filters. Read [Spring MVC request processing](../java-request-validation/SKILL.md#spring-mvc-request-processing) when composing security with input handling. Do not introduce a DTO-building security filter or manually parse credentials in a controller.
+Spring MVC binds/deserializes and validates controller DTO arguments after the servlet filters. Do not introduce a DTO-building security filter or manually parse credentials in a controller. For binding details, consult “Spring MVC Request Processing” in `java-request-validation` when available.
 
 Spring supports class-level `@PreAuthorize`, but this collection requires method-local declarations. When correcting existing code, account for Spring's actual semantics: a method-level `@PreAuthorize` overrides the class-level declaration of that annotation; they do not implicitly form an AND. Do not repeat `@PreAuthorize` on the same method.
 
@@ -71,7 +71,7 @@ Inventory public, authenticated-only, authority-protected and framework-managed 
 
 The controller authority permits invoking the operation. Enforce ownership, tenant/account scope, lifecycle transitions and other state-dependent rules in application/domain policies or services where the relevant objects and transaction are available. Do not replace these rules with an administrator role check, encode object IDs into authority strings, or add object checks to the coarse `@PreAuthorize` expression.
 
-Keep servlet requests, Spring Security `Authentication`/context APIs and authorization engines outside application/domain service contracts. Adapt authenticated identity to an application-owned value such as `CurrentUser` at the entry boundary when an operation needs actor identity. For DDD package ownership, follow [security boundaries](../java-ddd-architecture/SKILL.md#security-boundaries) only when that architecture is selected.
+Keep servlet requests, Spring Security `Authentication`/context APIs and authorization engines outside application/domain service contracts. Adapt authenticated identity to an application-owned value such as `CurrentUser` at the entry boundary when an operation needs actor identity. If project instructions explicitly select DDD and `java-ddd-architecture` is available, consult its “Security Boundaries” section for package ownership.
 
 ## Privilege Freshness
 

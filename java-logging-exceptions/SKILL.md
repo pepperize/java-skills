@@ -27,13 +27,24 @@ Before finalizing logging changes:
 
 Throw exceptions where the problem originates.
 
+**Do not create or use exception factory methods or exception factory classes.** This rule applies to private helpers, static factories, and injected collaborators. Construct a new exception directly in the `throw` statement at the point that detects the failure. When translating an exception, construct and throw the replacement directly in the owning `catch` block and preserve the original exception as its cause.
+
+Java normally captures an exception's stack trace when the exception is constructed. A factory adds its own frame above the failure detection or translation site.
+
+Factories may build exception payloads such as `ProblemDetail`. The code that throws the exception must construct the exception itself.
+
+```java
+var problemDetail = problemDetailFactory.create(type, title, detail, CONFLICT);
+throw new ProblemDetailException(problemDetail, cause);
+```
+
 A focused helper may throw a specific exception for a failure it detects and owns. Keep HTTP mapping and policy logging at their owning boundary. Avoid moving a throw into a helper that lacks the information or responsibility to understand the failed condition. Use a result object when accumulated errors or partial values are part of the contract; exceptions are not mandatory for every failure.
 
 Do not add application exceptions only to translate malformed HTTP requests into HTTP responses. Throw or map API-boundary client errors in the controller or API adapter.
 
 ## Exception Policy Ownership
 
-Catching and translating a collaborator's exception is a policy decision. Keep exception translation and recovery policy visible in the operation that owns its meaning and outcome.
+Catching and translating a collaborator's exception is a policy decision. Keep exception translation and recovery policy visible in the operation that owns its meaning and outcome. For explicitly REST-facing application services, consult “REST Application Service Failure Contract” in `java-api-endpoints` when available.
 
 Do not extract a private delegating helper merely to hide a `try/catch` from orchestration. A method named `load...`, `create...`, or `generate...` must not conceal the caller's failure policy. A helper may throw for a condition it directly detects and owns; that permission does not automatically extend to translating failures raised by a delegated operation. Dedicated infrastructure adapters may translate technical failures into their documented boundary contracts.
 
@@ -131,7 +142,7 @@ Before finalizing changes to exception handling or helper extraction:
 
 ## Persistence Conflicts
 
-Translate a proven conflict at the boundary that understands its meaning, preserving the Java cause. For example, an established repository conflict contract may become `UserAlreadyExistsException` in the application and then HTTP 409 in the web adapter. Reuse existing exception contracts; do not introduce a generic exception hierarchy solely to reproduce this example.
+Translate a proven conflict at the boundary that understands its meaning, preserving the Java cause. For example, a REST-facing application service may translate an established repository conflict into a Problem Details exception with status 409. A transport-independent use case can expose a typed application conflict for a REST adapter to translate. Reuse existing exception contracts; do not introduce a generic exception hierarchy solely to reproduce this example.
 
 Do not translate every integrity failure into an already-exists outcome. Establish the relevant constraint using stable driver/framework metadata or the project's classifier. Account for failures raised at flush or transaction commit; `save()` returning does not prove that the write committed. Do not query a failed transaction or copy a recovery lookup from another ORM. Keep unrelated storage failures technical.
 

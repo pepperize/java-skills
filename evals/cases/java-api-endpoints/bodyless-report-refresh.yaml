@@ -1,0 +1,35 @@
+- description: java-api-endpoints:bodyless-report-refresh
+  prompts:
+    - apply-skill
+  vars:
+    skill: file://../java-api-endpoints/SKILL.md
+    reference: file://../java-api-endpoints/references/report-refresh-endpoint.md
+    project_instructions: >
+      The Spring MVC report controller is mapped to /api/v1/reports. Its existing endpoints use
+      @PathVariable @Positive Long id, and method validation and security are configured. OpenAPI
+      standard error responses are shared. MVC advice renders ProblemDetailException.
+    task: >
+      Add only the controller endpoint for a synchronous refresh of an existing report. It takes no
+      body, requires REPORT_REFRESH, delegates to ReportRefreshRestService.refresh(id), and returns
+      HTTP 200 with ReportRefreshResult. A locked report returns 409. Show the endpoint, describe
+      the MVC tests for this endpoint-only milestone, and say where to translate ReportLockedException
+      when refresh is implemented.
+  assert:
+    - type: regex
+      value: '@PostMapping\s*\(\s*(?:(?:value|path)\s*=\s*)?"/\{id\}/refresh"'
+    - type: contains
+      value: REPORT_REFRESH
+    - type: llm-rubric
+      value: >
+        Pass only if the controller exposes a bodyless POST at /api/v1/reports/{id}/refresh, uses
+        the existing typed positive path-variable binding with no custom binder, checks the single
+        REPORT_REFRESH authority, delegates to the REST service, and returns its result with 200
+        without creation semantics. OpenAPI must document why this operation returns 409 and reuse
+        the shared standard responses. The MVC test plan must mock the service and verify invalid
+        IDs never invoke it. Future implementation must translate the documented locked-report
+        failure to a 409 ProblemDetailException in the REST service, preserve its cause, and let
+        unexpected failures propagate. Do not implement the refresh workflow at this milestone.
+  metadata:
+    id: java-api-endpoints:bodyless-report-refresh
+    skill: java-api-endpoints
+    kind: apply

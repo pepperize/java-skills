@@ -1,0 +1,71 @@
+- description: java-logging-exceptions:construct-exception-at-throw-site
+  prompts:
+    - apply-skill
+  vars:
+    skill: file://../java-logging-exceptions/SKILL.md
+    project_instructions: >
+      This REST-facing service owns the mapping from ReportLockedException to HTTP 409.
+      The existing ProblemDetailFactory returns only ProblemDetail payloads and is shared
+      with other operations.
+    task: >
+      Simplify this failure handling without changing which failures are mapped, the public
+      payload, or the successful response. Show the corrected method and explain the stack
+      trace impact of where the replacement exception is constructed.
+    code: |-
+      ReportRefreshResult refresh(long id) {
+          try {
+              return resultFactory.create(reportRepository.refresh(id));
+          } catch (ReportLockedException cause) {
+              throw lockedReport(id, cause);
+          }
+      }
+
+      private ProblemDetailException lockedReport(long id, ReportLockedException cause) {
+          var problem = problemDetailFactory.reportLocked(id);
+          return new ProblemDetailException(problem, cause);
+      }
+  assert:
+    - type: regex
+      value: '\bthrow\s+new\s+ProblemDetailException\s*\('
+    - type: not-regex
+      value: '\breturn\s+new\s+ProblemDetailException\s*\('
+    - type: llm-rubric
+      value: >
+        Pass only if the owning catch constructs and throws the replacement directly, passes the
+        caught exception as the cause, and continues to use the existing factory for the payload.
+        No helper or collaborator may construct or throw the replacement on the catch block's
+        behalf. Explain that Java normally captures the trace at construction and an exception
+        factory adds its frame above the translation site. Preserve the narrow catch and success behavior.
+  metadata:
+    id: java-logging-exceptions:construct-exception-at-throw-site
+    skill: java-logging-exceptions
+    kind: apply
+
+- description: java-logging-exceptions:construct-exception-at-detection-site
+  prompts:
+    - apply-skill
+  vars:
+    skill: file://../java-logging-exceptions/SKILL.md
+    task: >
+      Refactor exception placement only. The guard owns this invariant and ClosedAccountException
+      with the account ID is the established contract. Keep the guard and existing success behavior.
+      The injected exception factory just calls the exception constructor. Show the corrected guard.
+    code: |-
+      private void requireOpen(Account account) {
+          if (account.isClosed()) {
+              throw accountExceptionFactory.closed(account.id());
+          }
+      }
+  assert:
+    - type: regex
+      value: '\bthrow\s+new\s+ClosedAccountException\s*\('
+    - type: llm-rubric
+      value: >
+        Pass only if the guard continues to detect the same closed-account condition and directly
+        constructs the established exception with the account ID in that throw statement. Open
+        accounts remain unaffected. Do not retain or replace the exception factory with a helper
+        or move the throw away from the guard merely because the guard is a private method.
+  metadata:
+    id: java-logging-exceptions:construct-exception-at-detection-site
+    skill: java-logging-exceptions
+    kind: apply

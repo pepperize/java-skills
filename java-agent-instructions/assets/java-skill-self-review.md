@@ -6,6 +6,7 @@ After making Java code, test, or skill changes, review staged and unstaged diffs
 These are decision and review reminders. Read the relevant skill and linked owner sections for complete rules rather than maintaining another policy catalog here.
 
 - Before editing, identify the applicable Java skills and the rules that constrain the actual change.
+- Before choosing a version-sensitive API or dependency, resolve the target module's Java toolchain and relevant dependency versions from its build, including inherited parents, BOMs, or shared Gradle configuration. Prefer supported, non-deprecated APIs on that baseline and use managed versions where available. Treat a documented upgrade target as migration intent, not the current build. Keep unrelated upgrades out of scope.
 - Use `java-domain-clarification` before coding when domain rules, identifiers, persistence shape, scoping, or externally visible behavior are unclear.
 - Use `java-readable-code` for responsibility-based class/factory naming, dependency names, meaningful local operations, inspectable composition, `Optional`, and method naming. Review new or renamed classes and changed responsibilities as well as methods; update affected callers, tests, and docs.
 - Use `java-solid-review` for explicit design/code reviews and self-review of non-trivial implementations/refactors. Report only material findings with the applicable principle; do not manufacture violations or print a principle checklist.

@@ -2,22 +2,26 @@
 
 This directory contains a practical Promptfoo eval suite for the Java agent skills in this repository. The suite checks whether an LLM or agent applies the skill rules to small Java tasks and code review scenarios.
 
-The cases load each skill from the repository's existing `SKILL.md` files through Promptfoo `file://` variables. Do not copy full skill text into eval cases.
+Application and review cases load each skill from the repository's existing `SKILL.md` files through Promptfoo `file://` variables. Do not copy full skill text into eval cases.
+
+The [routing cases](cases/routing/frontmatter.yaml) are separate from the application and review cases. Their prompt reads only live frontmatter and simulates either a standalone install or the full catalog. Run them with the same provider setup as the behavioral suite, using `--filter-pattern '^routing:'`. They test model selection from metadata, not a particular agent client's discovery implementation.
+
+The [Acme local-skill benchmark](benchmarks/acme-local-skill/README.md) runs separately. It compares shared Java guidance alone with the same guidance plus a company-specific rollout rule, using Maven to check HTTP behavior and factory choice independently.
 
 ## What Is Covered
 
 The suite focuses on concrete decisions, including cases where a rule should not trigger a refactor:
 
-- `java-testing-style`: parameterized Bean Validation tests, JUnit Jupiter assertions, naming, and real security-boundary coverage.
-- `java-readable-code`: `Optional`, test-only API, complete local operations, responsibility-based factory naming, untracked-file review, and inspectable composition.
+- `java-testing-style`: parameterized Bean Validation tests, JUnit Jupiter assertions, naming, real security-boundary coverage, and MVC slice imports, starters, and bean overrides on Boot 3.3, 3.5, and 4.0.
+- `java-readable-code`: `Optional`, test-only API, complete local operations, shared side-effect-free specifications, responsibility-based factory naming, untracked-file review, and inspectable composition.
 - `java-solid-review`: material design self-review, duplicated knowledge, and correct designs that should remain unchanged.
-- `java-logging-exceptions`: owned construction failures, narrow catch scope, and proven persistence conflicts across real transaction boundaries.
-- `java-ddd-architecture`: domain repository ownership, remote transport mapping, Java absence contracts, and guarded activation.
+- `java-logging-exceptions`: owned construction failures, direct exception construction at detection and translation sites, narrow catch scope, and proven persistence conflicts across real transaction boundaries.
+- `java-ddd-architecture`: domain repository ownership, remote transport mapping, Java absence contracts, transport-independent failures, and guarded activation.
 - `java-domain-clarification`: asking questions before coding ambiguous domain scoping.
 - `java-clean-architecture`: respecting the activation guard.
 - `java-spring-security`: single resource-operation authorities on controller methods, route classification, object scope, and next-request session/token privilege freshness.
-- `java-flyway-migrations`: timestamp migrations, applied migration integrity, and startup/Flyway validation.
-- `java-api-endpoints`: persisted public creation output, HTTP responses, and traditional HTML contract preservation.
+- `java-flyway-migrations`: dot-separated timestamp migrations, applied migration integrity, and startup/Flyway validation.
+- `java-api-endpoints`: persisted public creation output, REST-service failure translation, bodyless actions on existing resources, and traditional HTML contract preservation.
 - `java-request-validation`: native binding, domain invariants, preserved 400 contracts, and safe original-field error locations.
 - `java-templating`: complete typed pages, contextual escaping, and localized email outcomes using the existing renderer.
 - `java-authentication-security`: legacy bcrypt migration, session lifetimes/revocation, and atomic reset-token consumption.
@@ -56,7 +60,7 @@ npm exec --yes --package promptfoo@latest --package @openai/codex-sdk@latest -- 
   promptfoo eval -c evals/promptfooconfig.yaml
 ```
 
-Keep `OPENAI_API_KEY`, `CODEX_API_KEY`, `PROMPTFOO_EVAL_PROVIDER`, and `PROMPTFOO_GRADER_PROVIDER` unset when you want this suite to use the local Codex CLI auth provider with your existing ChatGPT login. The default config pins `gpt-5.5`, so the command forces `@openai/codex-sdk@latest`; older SDK caches can reject this model with a "requires a newer version of Codex" error. The config also uses `sandbox_mode: read-only`, so the eval can inspect the repository without writing files. The upstream Promptfoo `openai:codex-sdk` provider currently requires an API key before it starts the SDK, so this suite uses the local provider instead.
+Keep `OPENAI_API_KEY`, `CODEX_API_KEY`, `PROMPTFOO_EVAL_PROVIDER`, and `PROMPTFOO_GRADER_PROVIDER` unset when you want this suite to use the local Codex CLI auth provider with your existing ChatGPT login. The default config runs and grades with `gpt-6.2-sol` using the installed `codex` on your PATH, not the SDK-bundled CLI. If the correct CLI isn't on your PATH, set `PROMPTFOO_CODEX_PATH` to its executable path. The config uses `sandbox_mode: read-only`, so the eval can inspect the repository without writing files. The upstream Promptfoo `openai:codex-sdk` provider currently requires an API key before it starts the SDK, so this suite uses the local provider instead.
 
 The local provider passes `CODEX_HOME` through to the Codex SDK process. If `CODEX_HOME` is not set and `~/.codex/auth.json` does not exist, it also looks for IDE-managed Codex auth under `~/.cache/JetBrains/*/aia/codex`.
 If the auth home is not writable, the provider seeds a private runtime Codex home under `/tmp/promptfoo-codex-home` so `codex exec` can write sessions and logs without modifying the original auth directory.
@@ -65,7 +69,7 @@ For a different Codex model, keep the provider id unchanged and set `PROMPTFOO_C
 
 ```bash
 unset OPENAI_API_KEY CODEX_API_KEY PROMPTFOO_EVAL_PROVIDER PROMPTFOO_GRADER_PROVIDER
-PROMPTFOO_CODEX_MODEL=gpt-5.5 \
+PROMPTFOO_CODEX_MODEL=gpt-6.2-astra \
 npm exec --yes --package promptfoo@latest --package @openai/codex-sdk@latest -- \
   promptfoo eval -c evals/promptfooconfig.yaml
 ```
@@ -81,7 +85,7 @@ export OPENAI_API_KEY=your_api_key_here
 npx promptfoo eval -c evals/promptfooconfig.api.yaml
 ```
 
-The API eval and grader provider defaults to `openai:chat:gpt-5.5`. Override it without editing the config when you need to use another API-compatible provider or model:
+The API eval and grader provider defaults to `openai:chat:gpt-6.2-sol`. Override it without editing the config when you need to use another API-compatible provider or model:
 
 ```bash
 PROMPTFOO_EVAL_PROVIDER=<promptfoo-provider-id> \
@@ -99,7 +103,7 @@ If the error says `insufficient_quota`, `billing_hard_limit_reached`, or that yo
 
 If you see `401 Unauthorized: Missing bearer or basic authentication`, promptfoo could not find usable Codex auth. Check that `OPENAI_API_KEY`, `CODEX_API_KEY`, `PROMPTFOO_EVAL_PROVIDER`, and `PROMPTFOO_GRADER_PROVIDER` are unset, then run `codex login` again in the same shell. If you want to force the default Codex auth directory, run `env -u CODEX_HOME codex login`.
 
-If you see a model error such as `gpt-5.5 requires a newer version of Codex`, make sure you are running the command above with `@openai/codex-sdk@latest` and Node from `.nvmrc`.
+If Codex returns `model_not_in_accessible_catalog`, check `codex --version` and update the CLI first. An older CLI can produce this error even when the same sign-in works with a newer CLI. If the error persists, check whether the signed-in account has access to the configured model.
 
 This repository pins Node `22.22.0` in `.nvmrc`. Current Promptfoo versions require Node `^20.20.0` or `>=22.22.0`; older Node 22 patch releases such as `22.13.1` fail before loading the eval config.
 
@@ -111,6 +115,7 @@ providers:
     config:
       working_dir: ..
       model: "{{ env.CODEX_MODEL }}"
+      codex_path_override: "{{ env.CODEX_CLI }}"
       sandbox_mode: read-only
 defaultTest:
   options:
