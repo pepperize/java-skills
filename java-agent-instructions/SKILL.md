@@ -9,6 +9,8 @@ description: Installs or updates project-level agent instructions for Java proje
 
 Use this skill to install a small project-level instruction block that tells agents to self-review Java changes with the relevant Java skills.
 
+This skill installs only the instruction block. Install the Java skills it references separately, or install the whole collection for suite-wide coverage.
+
 Preserve existing project instructions. Do not replace an entire `AGENTS.md`, `CLAUDE.md`, or equivalent file.
 
 ## Target File

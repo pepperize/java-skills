@@ -2,6 +2,21 @@
 
 Reusable Java agent skills for applying company engineering standards across Java and Spring codebases.
 
+## Quick Start
+
+From your Java project's root, list the available skills or install just the testing skill with the [Skills CLI](https://github.com/vercel-labs/skills):
+
+```bash
+npx skills add pepperize/java-skills --list
+npx skills add pepperize/java-skills --skill java-testing-style
+```
+
+To select more skills or install the full collection, run `npx skills add pepperize/java-skills` and choose what to install. The CLI installs into the current project by default. To work from a checkout instead, see [Local Installation](#local-installation).
+
+Try asking your agent to add a MockMvc test to an existing Spring Boot controller. The testing skill checks the target module's actual Boot version before choosing the slice annotation import, mock override, and test starter. See the [Spring Boot testing guide](java-testing-style/references/spring-boot-test-compatibility.md) and its [Boot 3.3, 3.5, and 4.0 eval cases](evals/cases/java-testing-style/spring-boot-mvc-slice-compatibility.yaml).
+
+Install the collection if you want to use `java-agent-instructions` to set up suite-wide self-review. Its template routes agents to the relevant skills but does not install them.
+
 ## Skills
 
 - `java-readable-code`: readable orchestration, responsibility-based class/factory and dependency names, inspectable composition, and `Optional` usage.

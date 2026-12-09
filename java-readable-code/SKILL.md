@@ -62,7 +62,7 @@ Identify the primary responsibility before choosing a class name. When that resp
 
 This naming rule does not require a new class for every construction operation. Retrieval, validation, rendering, and scalar generation retain their own roles even when they return objects. Preserve framework contracts, explicit project terminology, and established Java factories such as `of(...)` and `from(...)`.
 
-For REST resource work, follow [java-api-endpoints](../java-api-endpoints/SKILL.md#responsibilities-and-naming) for Controller -> Application Service -> Repository -> optional Client, request/output contracts and HTTP responses. Read its [worked flow and good/bad examples](../java-api-endpoints/references/user-endpoint.md#flow-and-contracts) when implementing or refactoring these collaborators. Follow existing Spring Data repository operation names, including `findById`, and declare only operations production callers need.
+For REST resource work, keep responsibilities explicit along Controller -> Application Service -> Repository -> optional Client. Consult `java-api-endpoints` when available for the worked flow, request/output contracts, and HTTP responses. Follow existing Spring Data repository operation names, including `findById`, and declare only operations production callers need.
 
 ## Hydrators
 

@@ -44,7 +44,7 @@ Do not add application exceptions only to translate malformed HTTP requests into
 
 ## Exception Policy Ownership
 
-Catching and translating a collaborator's exception is a policy decision. Keep exception translation and recovery policy visible in the operation that owns its meaning and outcome. For explicitly REST-facing application services, follow the [REST application service failure contract](../java-api-endpoints/SKILL.md#rest-application-service-failure-contract).
+Catching and translating a collaborator's exception is a policy decision. Keep exception translation and recovery policy visible in the operation that owns its meaning and outcome. For explicitly REST-facing application services, consult “REST Application Service Failure Contract” in `java-api-endpoints` when available.
 
 Do not extract a private delegating helper merely to hide a `try/catch` from orchestration. A method named `load...`, `create...`, or `generate...` must not conceal the caller's failure policy. A helper may throw for a condition it directly detects and owns; that permission does not automatically extend to translating failures raised by a delegated operation. Dedicated infrastructure adapters may translate technical failures into their documented boundary contracts.
 

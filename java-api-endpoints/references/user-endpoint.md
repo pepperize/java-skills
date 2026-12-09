@@ -68,7 +68,7 @@ var command = new CreateUserCommand(request.name());
 var userDto = userService.create(command);
 ```
 
-A separate application input is required when the web contract actually differs, such as an OpenAPI-generated request with transport-specific types. Map it at the web boundary. See [DTO ownership](../../java-request-validation/SKILL.md#dtos-and-binding); do not duplicate every DTO preemptively. Domain invariants remain separate from request-shape validation.
+A separate application input is required when the web contract actually differs, such as an OpenAPI-generated request with transport-specific types. Map it at the web boundary. Do not duplicate every DTO preemptively. For more on ownership, consult “DTOs And Binding” in `java-request-validation` when available. Domain invariants remain separate from request-shape validation.
 
 An output-only DTO exposes selected fields. Add email or other account data only when the actual public contract permits them.
 
@@ -158,7 +158,7 @@ public class UserController {
 
 Use this URI construction only when the current collection URI is the canonical parent. An aliased route or different public member path needs the application's existing canonical URL mechanism. Verify context/base paths and configure forwarded headers only for trusted proxies; never trust arbitrary client-supplied host/forwarding headers to define public URLs.
 
-Binding and validation run before the service call through installed MVC infrastructure, not a DTO-building servlet filter. Read [Spring MVC request processing](../../java-request-validation/SKILL.md#spring-mvc-request-processing) for the good/bad security and binding examples. Existing advice translates application failures; credentials, CSRF and authorization follow the actual endpoint's policy. The example does not declare all user creation public.
+Binding and validation run before the service call through installed MVC infrastructure, not a DTO-building servlet filter. For more binding examples, consult “Spring MVC Request Processing” in `java-request-validation` when available. Existing advice translates application failures; credentials, CSRF and authorization follow the actual endpoint's policy. The example does not declare all user creation public.
 
 ## Rendered Page And HTML Action Are Different Contracts
 
@@ -205,8 +205,8 @@ public UserDto read(UserId userId) {
 }
 ```
 
-Use `UserRepository.findById` and map its `User` result instead. For DDD ownership and ordinary absence, read [repository boundaries](../../java-ddd-architecture/references/repository-boundaries.md) only after the DDD activation guard passes.
+Use `UserRepository.findById` and map its `User` result instead. If project instructions explicitly select DDD and `java-ddd-architecture` is available, consult its repository-boundary examples for ownership and ordinary absence.
 
 ## Domain Behavior
 
-When DDD is selected, the application service coordinates domain services rather than implementing their business rules. Read [service boundaries](../../java-ddd-architecture/references/service-boundaries.md) for good/bad pricing examples. Do not add a domain service to a simple creation flow that has no domain operation to delegate.
+When DDD is selected, the application service coordinates domain services rather than implementing their business rules. When `java-ddd-architecture` is available, its service-boundary examples illustrate the split with pricing. Do not add a domain service to a simple creation flow that has no domain operation to delegate.

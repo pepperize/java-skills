@@ -2,7 +2,9 @@
 
 This directory contains a practical Promptfoo eval suite for the Java agent skills in this repository. The suite checks whether an LLM or agent applies the skill rules to small Java tasks and code review scenarios.
 
-The cases load each skill from the repository's existing `SKILL.md` files through Promptfoo `file://` variables. Do not copy full skill text into eval cases.
+Application and review cases load each skill from the repository's existing `SKILL.md` files through Promptfoo `file://` variables. Do not copy full skill text into eval cases.
+
+The [routing cases](cases/routing/frontmatter.yaml) are separate from the application and review cases. Their prompt reads only live frontmatter and simulates either a standalone install or the full catalog. Run them with the same provider setup as the behavioral suite, using `--filter-pattern '^routing:'`. They test model selection from metadata, not a particular agent client's discovery implementation.
 
 ## What Is Covered
 

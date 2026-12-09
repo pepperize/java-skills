@@ -1,6 +1,6 @@
 ---
 name: java-testing-style
-description: Use when adding or changing Java tests, fixing failing tests, doing TDD, choosing unit versus integration coverage, or selecting Maven/Gradle verification scope.
+description: Use when writing, changing, or fixing Java tests, doing TDD, choosing unit versus integration coverage, configuring Spring Boot test slices such as MockMvc, or selecting Maven/Gradle verification scope.
 ---
 
 # Java Testing Style

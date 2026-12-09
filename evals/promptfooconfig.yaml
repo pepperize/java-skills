@@ -11,6 +11,8 @@ prompts:
     label: apply-skill
   - id: file://prompts/review-code.md
     label: review-code
+  - id: file://prompts/select-skill.cjs
+    label: select-skill
 
 providers:
   - id: "{{ env.EVAL_PROVIDER }}"

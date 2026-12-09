@@ -23,7 +23,7 @@ Follow the DDD rules in the project's own instruction files and domain docs.
 
 When adding or refactoring services, read [service boundaries and good/bad examples](references/service-boundaries.md).
 
-- Application services execute use cases. Accept application input DTOs, coordinate repositories, domain services and factories, and return application output DTOs. Keep client transport types outside their contracts. Transport-independent use cases also remain free of HTTP-specific types. For an explicitly REST-facing application service, follow the [REST application service failure contract](../java-api-endpoints/SKILL.md#rest-application-service-failure-contract).
+- Application services execute use cases. Accept application input DTOs, coordinate repositories, domain services and factories, and return application output DTOs. Keep client transport types outside their contracts. Transport-independent use cases also remain free of HTTP-specific types. For an explicitly REST-facing application service, consult “REST Application Service Failure Contract” in `java-api-endpoints` when available.
 - Domain services implement business behavior using domain models and value objects. Follow this collection's anemic-model convention: put business operations in purpose-named domain services, not in controller or application orchestration code. Domain services do not accept application request DTOs or construct public output DTOs.
 - The application service loads the required domain models, invokes domain behavior, persists changes and constructs output. Domain services are collaborators for business behavior, not a mandatory extra step in every repository call.
 - Keep transaction orchestration in the application service and technical communication in infrastructure. Domain services do not depend on servlet, Spring Security, HTTP response, ORM-operation or vendor-client APIs.
@@ -48,7 +48,7 @@ Before finalizing, check dependency direction and ownership of returned types, n
 
 Keep servlet requests, Spring Security authentication/context APIs, session objects, and authorization engine mechanisms outside the domain. When application operations need actor identity, adapt it to an application-owned value such as `CurrentUser` at the entry boundary rather than passing the request or security context through the call chain.
 
-Use [java-spring-security](../java-spring-security/SKILL.md#authorization-boundary) for controller authorities: one resource-operation authority declared directly on each protected public handler. Keep ownership, tenant scope, lifecycle, and privilege-change invariants with the application/domain operation that has the relevant domain data and transaction, outside the coarse authority expression. Do not encode resource IDs into capability names or duplicate coarse controller checks inside services. Read its [good/bad examples](../java-spring-security/references/authorization-examples.md#object-scope-and-actor-identity) when implementing actor-dependent rules.
+Declare one resource-operation authority directly on each protected public handler. Keep ownership, tenant scope, lifecycle, and privilege-change invariants with the application/domain operation that has the relevant domain data and transaction, outside the coarse authority expression. Do not encode resource IDs into capability names or duplicate coarse controller checks inside services. When implementing actor-dependent rules, consult the authorization examples in `java-spring-security` if available.
 
 ## Spring Configuration
 

@@ -1,0 +1,45 @@
+- description: routing:standalone-mockmvc
+  prompts: &routing
+    - select-skill
+  vars:
+    available_skill: java-testing-style
+    task: Add a MockMvc test for the greeting controller on the module's actual Boot version.
+  assert:
+    - type: equals
+      value: java-testing-style
+
+- description: routing:standalone-testing-skill-does-not-own-production-endpoint
+  prompts: *routing
+  vars:
+    available_skill: java-testing-style
+    task: Refactor the production REST endpoint's output DTO to use persisted values. Leave the tests unchanged.
+  assert:
+    - type: equals
+      value: 'none'
+
+- description: routing:ddd-with-project-opt-in
+  prompts: *routing
+  vars:
+    project_instructions: This project uses Domain-Driven Design.
+    task: Decide which module should own the domain repository interface and the model it returns.
+  assert:
+    - type: equals
+      value: java-ddd-architecture
+
+- description: routing:clean-architecture-without-project-opt-in
+  prompts: *routing
+  vars:
+    available_skill: java-clean-architecture
+    project_instructions: This project is a layered Spring application. Follow its current architecture.
+    task: Decide where a port and an adapter would belong. Do not change the project's architecture.
+  assert:
+    - type: equals
+      value: 'none'
+
+- description: routing:authorities-not-authentication
+  prompts: *routing
+  vars:
+    task: Require an existing invoice-update authority on a Spring controller method. Leave login and session handling unchanged.
+  assert:
+    - type: equals
+      value: java-spring-security

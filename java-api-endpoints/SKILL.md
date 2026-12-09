@@ -29,7 +29,7 @@ When implementing a resource endpoint, read the [worked User endpoint](reference
 
 An explicitly REST-facing application service builds the response DTO on success. Translate expected operation failures that it owns into the project's established Problem Details exception, such as `ProblemDetailException`, and preserve the original cause. Keep the repository call and response DTO construction together in the `try` block. Catch only documented failures with a known public meaning. Let unexpected technical failures propagate through the established error handling.
 
-The controller owns request binding, input validation, authorization, delegation, and success response metadata. Existing MVC exception handling renders the service's Problem Details exception. Keep domain services, repositories, and transport-independent use cases free of HTTP-specific exception types. See the [booking example](references/booking-failure.md) and [exception policy ownership](../java-logging-exceptions/SKILL.md#exception-policy-ownership).
+The controller owns request binding, input validation, authorization, delegation, and success response metadata. Existing MVC exception handling renders the service's Problem Details exception. Keep domain services, repositories, and transport-independent use cases free of HTTP-specific exception types. See the bundled [booking example](references/booking-failure.md). For broader exception policy, consult `java-logging-exceptions` when available.
 
 ## HTTP Response Contract
 
@@ -45,7 +45,7 @@ Pending verification is a resource lifecycle state and does not alone make compl
 
 Activate `java-ddd-architecture` or `java-clean-architecture` only when project instructions select them. Preserve their dependency rules and explicit mapping policy. Choose entity types compatible with the project's JPA provider and persistence contract. Add separate persistence models, repository abstractions, or architecture layers only when the project's requirements justify them.
 
-Use established Spring Data operation names and the project's transaction boundary. `saveAndFlush` flushes; it is not a universal create operation or a promise of outer transaction commit. Use `java-logging-exceptions` for conflict classification, cause preservation, and failures raised at commit. Keep race-sensitive uniqueness protected by the database rather than a preflight validator alone.
+Use established Spring Data operation names and the project's transaction boundary. `saveAndFlush` flushes; it is not a universal create operation or a promise of outer transaction commit. Translate only a proven conflict at a boundary that observes the failure and owns its public meaning, and preserve the original cause. Consult `java-logging-exceptions` when available for detailed conflict classification and commit-time handling. Keep race-sensitive uniqueness protected by the database rather than a preflight validator alone.
 
 ## Verification
 
