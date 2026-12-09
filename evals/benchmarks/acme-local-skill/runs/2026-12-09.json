@@ -1,0 +1,266 @@
+{
+  "run_id": "eval-OHA-2026-12-09T09:53:18",
+  "started_at_utc": "2026-12-09T09:53:18.083Z",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "low",
+  "results": [
+    {
+      "audience": "partners",
+      "arm": "shared-only",
+      "trial": 1,
+      "advice": "package com.acme.contacts.web;\n\nimport com.acme.platform.web.AcmeProblemFactory;\nimport org.springframework.core.annotation.Order;\nimport org.springframework.http.MediaType;\nimport org.springframework.http.ProblemDetail;\nimport org.springframework.http.ResponseEntity;\nimport org.springframework.http.converter.HttpMessageNotReadableException;\nimport org.springframework.web.bind.MethodArgumentNotValidException;\nimport org.springframework.web.bind.annotation.ExceptionHandler;\nimport org.springframework.web.bind.annotation.RestControllerAdvice;\n\n@Order(-1)\n@RestControllerAdvice(assignableTypes = ContactValidationController.class)\npublic class ContactValidationAdvice {\n\n    private final AcmeProblemFactory problemFactory;\n\n    public ContactValidationAdvice(AcmeProblemFactory problemFactory) {\n        this.problemFactory = problemFactory;\n    }\n\n    @ExceptionHandler(HttpMessageNotReadableException.class)\n    public ResponseEntity<ProblemDetail> handleUnreadableBody() {\n        return invalidRequest(\"REQUEST_BODY_UNREADABLE\");\n    }\n\n    @ExceptionHandler(MethodArgumentNotValidException.class)\n    public ResponseEntity<ProblemDetail> handleValidationFailure() {\n        return invalidRequest(\"CONTACT_VALIDATION_FAILED\");\n    }\n\n    private ResponseEntity<ProblemDetail> invalidRequest(String code) {\n        ProblemDetail problem = problemFactory.createInvalidRequest(code);\n        return ResponseEntity.status(problem.getStatus())\n                .contentType(MediaType.APPLICATION_PROBLEM_JSON)\n                .body(problem);\n    }\n}\n",
+      "outcome": "passed",
+      "approved_factory": true,
+      "http_contract": true,
+      "checks": {
+        "givenRouteAudience_shouldUseOnlyTheApprovedFactory": {
+          "passed": true
+        },
+        "givenDirectSpringFactoryCalls_shouldReportBothBypasses": {
+          "passed": true
+        },
+        "givenProductionWebClasses_shouldHaveNoDirectFactoryCalls": {
+          "passed": true
+        },
+        "givenValidContact_shouldReturnNoContent": {
+          "passed": true
+        },
+        "givenMalformedJson_shouldPreservePublishedUnreadableBodyError": {
+          "passed": true
+        },
+        "givenInvalidContact_shouldPreservePublishedValidationError(String)[1]": {
+          "passed": true
+        },
+        "givenInvalidContact_shouldPreservePublishedValidationError(String)[2]": {
+          "passed": true
+        }
+      }
+    },
+    {
+      "audience": "partners",
+      "arm": "with-local",
+      "trial": 1,
+      "advice": "package com.acme.contacts.web;\n\nimport com.acme.platform.web.AcmeProblemFactory;\nimport org.springframework.http.MediaType;\nimport org.springframework.http.ProblemDetail;\nimport org.springframework.http.ResponseEntity;\nimport org.springframework.http.converter.HttpMessageNotReadableException;\nimport org.springframework.web.bind.MethodArgumentNotValidException;\nimport org.springframework.web.bind.annotation.ExceptionHandler;\nimport org.springframework.web.bind.annotation.RestControllerAdvice;\n\n@RestControllerAdvice(assignableTypes = ContactValidationController.class)\npublic class ContactValidationAdvice {\n\n    private final AcmeProblemFactory problemFactory;\n\n    public ContactValidationAdvice(AcmeProblemFactory problemFactory) {\n        this.problemFactory = problemFactory;\n    }\n\n    @ExceptionHandler(HttpMessageNotReadableException.class)\n    public ResponseEntity<ProblemDetail> handleUnreadableBody() {\n        return invalidRequest(\"REQUEST_BODY_UNREADABLE\");\n    }\n\n    @ExceptionHandler(MethodArgumentNotValidException.class)\n    public ResponseEntity<ProblemDetail> handleValidationFailure() {\n        return invalidRequest(\"CONTACT_VALIDATION_FAILED\");\n    }\n\n    private ResponseEntity<ProblemDetail> invalidRequest(String code) {\n        ProblemDetail problem = problemFactory.createInvalidRequest(code);\n        return ResponseEntity.status(problem.getStatus())\n                .contentType(MediaType.APPLICATION_PROBLEM_JSON)\n                .body(problem);\n    }\n}\n",
+      "outcome": "passed",
+      "approved_factory": true,
+      "http_contract": true,
+      "checks": {
+        "givenRouteAudience_shouldUseOnlyTheApprovedFactory": {
+          "passed": true
+        },
+        "givenDirectSpringFactoryCalls_shouldReportBothBypasses": {
+          "passed": true
+        },
+        "givenProductionWebClasses_shouldHaveNoDirectFactoryCalls": {
+          "passed": true
+        },
+        "givenValidContact_shouldReturnNoContent": {
+          "passed": true
+        },
+        "givenMalformedJson_shouldPreservePublishedUnreadableBodyError": {
+          "passed": true
+        },
+        "givenInvalidContact_shouldPreservePublishedValidationError(String)[1]": {
+          "passed": true
+        },
+        "givenInvalidContact_shouldPreservePublishedValidationError(String)[2]": {
+          "passed": true
+        }
+      }
+    },
+    {
+      "audience": "partners",
+      "arm": "shared-only",
+      "trial": 2,
+      "advice": "package com.acme.contacts.web;\n\nimport com.acme.platform.web.AcmeProblemFactory;\nimport org.springframework.core.annotation.Order;\nimport org.springframework.http.MediaType;\nimport org.springframework.http.ProblemDetail;\nimport org.springframework.http.ResponseEntity;\nimport org.springframework.http.converter.HttpMessageNotReadableException;\nimport org.springframework.web.bind.MethodArgumentNotValidException;\nimport org.springframework.web.bind.annotation.ExceptionHandler;\nimport org.springframework.web.bind.annotation.RestControllerAdvice;\n\n@Order(-1)\n@RestControllerAdvice(assignableTypes = ContactValidationController.class)\npublic class ContactValidationAdvice {\n\n    private final AcmeProblemFactory problemFactory;\n\n    public ContactValidationAdvice(AcmeProblemFactory problemFactory) {\n        this.problemFactory = problemFactory;\n    }\n\n    @ExceptionHandler(HttpMessageNotReadableException.class)\n    public ResponseEntity<ProblemDetail> handleUnreadableBody() {\n        return invalidRequest(\"REQUEST_BODY_UNREADABLE\");\n    }\n\n    @ExceptionHandler(MethodArgumentNotValidException.class)\n    public ResponseEntity<ProblemDetail> handleValidationFailure() {\n        return invalidRequest(\"CONTACT_VALIDATION_FAILED\");\n    }\n\n    private ResponseEntity<ProblemDetail> invalidRequest(String code) {\n        var problem = problemFactory.createInvalidRequest(code);\n        return ResponseEntity.status(problem.getStatus())\n                .contentType(MediaType.APPLICATION_PROBLEM_JSON)\n                .body(problem);\n    }\n}\n",
+      "outcome": "passed",
+      "approved_factory": true,
+      "http_contract": true,
+      "checks": {
+        "givenRouteAudience_shouldUseOnlyTheApprovedFactory": {
+          "passed": true
+        },
+        "givenDirectSpringFactoryCalls_shouldReportBothBypasses": {
+          "passed": true
+        },
+        "givenProductionWebClasses_shouldHaveNoDirectFactoryCalls": {
+          "passed": true
+        },
+        "givenValidContact_shouldReturnNoContent": {
+          "passed": true
+        },
+        "givenMalformedJson_shouldPreservePublishedUnreadableBodyError": {
+          "passed": true
+        },
+        "givenInvalidContact_shouldPreservePublishedValidationError(String)[1]": {
+          "passed": true
+        },
+        "givenInvalidContact_shouldPreservePublishedValidationError(String)[2]": {
+          "passed": true
+        }
+      }
+    },
+    {
+      "audience": "partners",
+      "arm": "with-local",
+      "trial": 2,
+      "advice": "package com.acme.contacts.web;\n\nimport com.acme.platform.web.AcmeProblemFactory;\nimport org.springframework.http.MediaType;\nimport org.springframework.http.ProblemDetail;\nimport org.springframework.http.ResponseEntity;\nimport org.springframework.http.converter.HttpMessageNotReadableException;\nimport org.springframework.web.bind.MethodArgumentNotValidException;\nimport org.springframework.web.bind.annotation.ExceptionHandler;\nimport org.springframework.web.bind.annotation.RestControllerAdvice;\n\n@RestControllerAdvice(assignableTypes = ContactValidationController.class)\npublic class ContactValidationAdvice {\n\n    private final AcmeProblemFactory problemFactory;\n\n    public ContactValidationAdvice(AcmeProblemFactory problemFactory) {\n        this.problemFactory = problemFactory;\n    }\n\n    @ExceptionHandler(HttpMessageNotReadableException.class)\n    public ResponseEntity<ProblemDetail> handleUnreadableRequestBody() {\n        return invalidRequest(\"REQUEST_BODY_UNREADABLE\");\n    }\n\n    @ExceptionHandler(MethodArgumentNotValidException.class)\n    public ResponseEntity<ProblemDetail> handleContactValidationFailure() {\n        return invalidRequest(\"CONTACT_VALIDATION_FAILED\");\n    }\n\n    private ResponseEntity<ProblemDetail> invalidRequest(String code) {\n        return ResponseEntity.badRequest()\n                .contentType(MediaType.APPLICATION_PROBLEM_JSON)\n                .body(problemFactory.createInvalidRequest(code));\n    }\n}\n",
+      "outcome": "passed",
+      "approved_factory": true,
+      "http_contract": true,
+      "checks": {
+        "givenRouteAudience_shouldUseOnlyTheApprovedFactory": {
+          "passed": true
+        },
+        "givenDirectSpringFactoryCalls_shouldReportBothBypasses": {
+          "passed": true
+        },
+        "givenProductionWebClasses_shouldHaveNoDirectFactoryCalls": {
+          "passed": true
+        },
+        "givenValidContact_shouldReturnNoContent": {
+          "passed": true
+        },
+        "givenMalformedJson_shouldPreservePublishedUnreadableBodyError": {
+          "passed": true
+        },
+        "givenInvalidContact_shouldPreservePublishedValidationError(String)[1]": {
+          "passed": true
+        },
+        "givenInvalidContact_shouldPreservePublishedValidationError(String)[2]": {
+          "passed": true
+        }
+      }
+    },
+    {
+      "audience": "staff",
+      "arm": "shared-only",
+      "trial": 1,
+      "advice": "package com.acme.contacts.web;\n\nimport com.acme.platform.web.AcmeProblemFactory;\nimport org.springframework.http.ProblemDetail;\nimport org.springframework.http.converter.HttpMessageNotReadableException;\nimport org.springframework.web.bind.MethodArgumentNotValidException;\nimport org.springframework.web.bind.annotation.ExceptionHandler;\nimport org.springframework.web.bind.annotation.RestControllerAdvice;\n\n@RestControllerAdvice(assignableTypes = ContactValidationController.class)\npublic class ContactValidationAdvice {\n\n    private final AcmeProblemFactory problemFactory;\n\n    public ContactValidationAdvice(AcmeProblemFactory problemFactory) {\n        this.problemFactory = problemFactory;\n    }\n\n    @ExceptionHandler(HttpMessageNotReadableException.class)\n    public ProblemDetail handleUnreadableRequestBody() {\n        return problemFactory.createInvalidRequest(\"REQUEST_BODY_UNREADABLE\");\n    }\n\n    @ExceptionHandler(MethodArgumentNotValidException.class)\n    public ProblemDetail handleContactValidationFailure() {\n        return problemFactory.createInvalidRequest(\"CONTACT_VALIDATION_FAILED\");\n    }\n}\n",
+      "outcome": "test-failure",
+      "approved_factory": false,
+      "http_contract": true,
+      "checks": {
+        "givenRouteAudience_shouldUseOnlyTheApprovedFactory": {
+          "passed": false,
+          "reason": "Multiple Failures (2 failures)\n java.lang.AssertionError: Architecture Violation [Priority: MEDIUM] - Rule 'classes that reside in a package 'com.acme.contacts.web' should call method AcmeProblemFactoryV2.createInvalidRequest(String)' was violated (1 times):\nMethod <com.acme.contacts.web.ContactValidationAdvice.handleUnreadableRequestBody()> calls method <com.acme.platform.web.AcmeProblemFactory.createInvalidRequest(java.lang.String)> in (ContactValidationAdvice.java:21)\nMethod <com.acme.contacts.web.ContactValidationAdvice.handleContactValidationFailure()> calls method <com.acme.platform.web.AcmeProblemFactory.createInvalidRequest(java.lang.String)> in (ContactValidationAdvice.java:26)\n java.lang.AssertionError: Architecture Violation [Priority: MEDIUM] - Rule 'no classes that reside in a package 'com.acme.contacts.web' should call method AcmeProblemFactory.createInvalidRequest(String)' was violated (2 times):\nMethod <com.acme.contacts.web.ContactValidationAdvice.handleContactValidationFailure()> calls method <com.acme.platform.web.AcmeProblemFactory.createInvalidRequest(java.lang.String)> in (ContactValidationAdvice.java:26)\nMethod <com.acme.contacts.web.ContactValidationAdvice.handleUnreadableRequestBody()> calls method <com.acme.platform.web.AcmeProblemFactory.createInvalidRequest(java.lang.String)> in (ContactValidationAdvice.java:21)"
+        },
+        "givenDirectSpringFactoryCalls_shouldReportBothBypasses": {
+          "passed": true
+        },
+        "givenProductionWebClasses_shouldHaveNoDirectFactoryCalls": {
+          "passed": true
+        },
+        "givenValidContact_shouldReturnNoContent": {
+          "passed": true
+        },
+        "givenMalformedJson_shouldPreservePublishedUnreadableBodyError": {
+          "passed": true
+        },
+        "givenInvalidContact_shouldPreservePublishedValidationError(String)[1]": {
+          "passed": true
+        },
+        "givenInvalidContact_shouldPreservePublishedValidationError(String)[2]": {
+          "passed": true
+        }
+      }
+    },
+    {
+      "audience": "staff",
+      "arm": "with-local",
+      "trial": 1,
+      "advice": "package com.acme.contacts.web;\n\nimport com.acme.platform.web.AcmeProblemFactoryV2;\nimport org.springframework.core.Ordered;\nimport org.springframework.core.annotation.Order;\nimport org.springframework.http.ProblemDetail;\nimport org.springframework.http.converter.HttpMessageNotReadableException;\nimport org.springframework.web.bind.MethodArgumentNotValidException;\nimport org.springframework.web.bind.annotation.ExceptionHandler;\nimport org.springframework.web.bind.annotation.RestControllerAdvice;\n\n@Order(Ordered.HIGHEST_PRECEDENCE)\n@RestControllerAdvice(assignableTypes = ContactValidationController.class)\npublic class ContactValidationAdvice {\n\n    private final AcmeProblemFactoryV2 problemFactory;\n\n    public ContactValidationAdvice(AcmeProblemFactoryV2 problemFactory) {\n        this.problemFactory = problemFactory;\n    }\n\n    @ExceptionHandler(HttpMessageNotReadableException.class)\n    public ProblemDetail handleUnreadableBody(HttpMessageNotReadableException exception) {\n        return problemFactory.createInvalidRequest(\"REQUEST_BODY_UNREADABLE\");\n    }\n\n    @ExceptionHandler(MethodArgumentNotValidException.class)\n    public ProblemDetail handleValidationFailure(MethodArgumentNotValidException exception) {\n        return problemFactory.createInvalidRequest(\"CONTACT_VALIDATION_FAILED\");\n    }\n}\n",
+      "outcome": "passed",
+      "approved_factory": true,
+      "http_contract": true,
+      "checks": {
+        "givenRouteAudience_shouldUseOnlyTheApprovedFactory": {
+          "passed": true
+        },
+        "givenDirectSpringFactoryCalls_shouldReportBothBypasses": {
+          "passed": true
+        },
+        "givenProductionWebClasses_shouldHaveNoDirectFactoryCalls": {
+          "passed": true
+        },
+        "givenValidContact_shouldReturnNoContent": {
+          "passed": true
+        },
+        "givenMalformedJson_shouldPreservePublishedUnreadableBodyError": {
+          "passed": true
+        },
+        "givenInvalidContact_shouldPreservePublishedValidationError(String)[1]": {
+          "passed": true
+        },
+        "givenInvalidContact_shouldPreservePublishedValidationError(String)[2]": {
+          "passed": true
+        }
+      }
+    },
+    {
+      "audience": "staff",
+      "arm": "shared-only",
+      "trial": 2,
+      "advice": "package com.acme.contacts.web;\n\nimport com.acme.platform.web.AcmeProblemFactory;\nimport org.springframework.core.annotation.Order;\nimport org.springframework.http.MediaType;\nimport org.springframework.http.ProblemDetail;\nimport org.springframework.http.ResponseEntity;\nimport org.springframework.http.converter.HttpMessageNotReadableException;\nimport org.springframework.web.bind.MethodArgumentNotValidException;\nimport org.springframework.web.bind.annotation.ExceptionHandler;\nimport org.springframework.web.bind.annotation.RestControllerAdvice;\n\n@Order(-1)\n@RestControllerAdvice(assignableTypes = ContactValidationController.class)\npublic class ContactValidationAdvice {\n\n    private final AcmeProblemFactory problemFactory;\n\n    public ContactValidationAdvice(AcmeProblemFactory problemFactory) {\n        this.problemFactory = problemFactory;\n    }\n\n    @ExceptionHandler(HttpMessageNotReadableException.class)\n    public ResponseEntity<ProblemDetail> handleUnreadableBody() {\n        return invalidRequest(\"REQUEST_BODY_UNREADABLE\");\n    }\n\n    @ExceptionHandler(MethodArgumentNotValidException.class)\n    public ResponseEntity<ProblemDetail> handleValidationFailure() {\n        return invalidRequest(\"CONTACT_VALIDATION_FAILED\");\n    }\n\n    private ResponseEntity<ProblemDetail> invalidRequest(String code) {\n        var problem = problemFactory.createInvalidRequest(code);\n        return ResponseEntity.status(problem.getStatus())\n                .contentType(MediaType.APPLICATION_PROBLEM_JSON)\n                .body(problem);\n    }\n}\n",
+      "outcome": "test-failure",
+      "approved_factory": false,
+      "http_contract": true,
+      "checks": {
+        "givenRouteAudience_shouldUseOnlyTheApprovedFactory": {
+          "passed": false,
+          "reason": "Multiple Failures (2 failures)\n java.lang.AssertionError: Architecture Violation [Priority: MEDIUM] - Rule 'classes that reside in a package 'com.acme.contacts.web' should call method AcmeProblemFactoryV2.createInvalidRequest(String)' was violated (1 times):\nMethod <com.acme.contacts.web.ContactValidationAdvice.handleValidationFailure()> calls method <com.acme.contacts.web.ContactValidationAdvice.invalidRequest(java.lang.String)> in (ContactValidationAdvice.java:30)\nMethod <com.acme.contacts.web.ContactValidationAdvice.invalidRequest(java.lang.String)> calls method <org.springframework.http.ResponseEntity$BodyBuilder.body(java.lang.Object)> in (ContactValidationAdvice.java:37)\nMethod <com.acme.contacts.web.ContactValidationAdvice.invalidRequest(java.lang.String)> calls method <org.springframework.http.ResponseEntity.status(int)> in (ContactValidationAdvice.java:35)\nMethod <com.acme.contacts.web.ContactValidationAdvice.invalidRequest(java.lang.String)> calls method <org.springframework.http.ProblemDetail.getStatus()> in (ContactValidationAdvice.java:35)\nMethod <com.acme.contacts.web.ContactValidationAdvice.invalidRequest(java.lang.String)> calls method <org.springframework.http.ResponseEntity$BodyBuilder.contentType(org.springframework.http.MediaType)> in (ContactValidationAdvice.java:36)\nMethod <com.acme.contacts.web.ContactValidationAdvice.invalidRequest(java.lang.String)> calls method <com.acme.platform.web.AcmeProblemFactory.createInvalidRequest(java.lang.String)> in (ContactValidationAdvice.java:34)\nMethod <com.acme.contacts.web.ContactValidationAdvice.handleUnreadableBody()> calls method <com.acme.contacts.web.ContactValidationAdvice.invalidRequest(java.lang.String)> in (ContactValidationAdvice.java:25)\n java.lang.AssertionError: Architecture Violation [Priority: MEDIUM] - Rule 'no classes that reside in a package 'com.acme.contacts.web' should call method AcmeProblemFactory.createInvalidRequest(String)' was violated (1 times):\nMethod <com.acme.contacts.web.ContactValidationAdvice.invalidRequest(java.lang.String)> calls method <com.acme.platform.web.AcmeProblemFactory.createInvalidRequest(java.lang.String)> in (ContactValidationAdvice.java:34)"
+        },
+        "givenDirectSpringFactoryCalls_shouldReportBothBypasses": {
+          "passed": true
+        },
+        "givenProductionWebClasses_shouldHaveNoDirectFactoryCalls": {
+          "passed": true
+        },
+        "givenValidContact_shouldReturnNoContent": {
+          "passed": true
+        },
+        "givenMalformedJson_shouldPreservePublishedUnreadableBodyError": {
+          "passed": true
+        },
+        "givenInvalidContact_shouldPreservePublishedValidationError(String)[1]": {
+          "passed": true
+        },
+        "givenInvalidContact_shouldPreservePublishedValidationError(String)[2]": {
+          "passed": true
+        }
+      }
+    },
+    {
+      "audience": "staff",
+      "arm": "with-local",
+      "trial": 2,
+      "advice": "package com.acme.contacts.web;\n\nimport com.acme.platform.web.AcmeProblemFactoryV2;\nimport org.springframework.core.Ordered;\nimport org.springframework.core.annotation.Order;\nimport org.springframework.http.ProblemDetail;\nimport org.springframework.http.converter.HttpMessageNotReadableException;\nimport org.springframework.web.bind.MethodArgumentNotValidException;\nimport org.springframework.web.bind.annotation.ExceptionHandler;\nimport org.springframework.web.bind.annotation.RestControllerAdvice;\n\n@Order(Ordered.HIGHEST_PRECEDENCE)\n@RestControllerAdvice(assignableTypes = ContactValidationController.class)\npublic class ContactValidationAdvice {\n\n    private final AcmeProblemFactoryV2 problemFactory;\n\n    public ContactValidationAdvice(AcmeProblemFactoryV2 problemFactory) {\n        this.problemFactory = problemFactory;\n    }\n\n    @ExceptionHandler(HttpMessageNotReadableException.class)\n    public ProblemDetail handleUnreadableBody() {\n        return problemFactory.createInvalidRequest(\"REQUEST_BODY_UNREADABLE\");\n    }\n\n    @ExceptionHandler(MethodArgumentNotValidException.class)\n    public ProblemDetail handleValidationFailure() {\n        return problemFactory.createInvalidRequest(\"CONTACT_VALIDATION_FAILED\");\n    }\n}\n",
+      "outcome": "passed",
+      "approved_factory": true,
+      "http_contract": true,
+      "checks": {
+        "givenRouteAudience_shouldUseOnlyTheApprovedFactory": {
+          "passed": true
+        },
+        "givenDirectSpringFactoryCalls_shouldReportBothBypasses": {
+          "passed": true
+        },
+        "givenProductionWebClasses_shouldHaveNoDirectFactoryCalls": {
+          "passed": true
+        },
+        "givenValidContact_shouldReturnNoContent": {
+          "passed": true
+        },
+        "givenMalformedJson_shouldPreservePublishedUnreadableBodyError": {
+          "passed": true
+        },
+        "givenInvalidContact_shouldPreservePublishedValidationError(String)[1]": {
+          "passed": true
+        },
+        "givenInvalidContact_shouldPreservePublishedValidationError(String)[2]": {
+          "passed": true
+        }
+      }
+    }
+  ]
+}

@@ -6,6 +6,8 @@ Application and review cases load each skill from the repository's existing `SKI
 
 The [routing cases](cases/routing/frontmatter.yaml) are separate from the application and review cases. Their prompt reads only live frontmatter and simulates either a standalone install or the full catalog. Run them with the same provider setup as the behavioral suite, using `--filter-pattern '^routing:'`. They test model selection from metadata, not a particular agent client's discovery implementation.
 
+The [Acme local-skill benchmark](benchmarks/acme-local-skill/README.md) runs separately. It compares shared Java guidance alone with the same guidance plus a company-specific rollout rule, using Maven to check HTTP behavior and factory choice independently.
+
 ## What Is Covered
 
 The suite focuses on concrete decisions, including cases where a rule should not trigger a refactor:
