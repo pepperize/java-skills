@@ -88,3 +88,16 @@ This project is licensed under the Apache License 2.0. You may use, copy, modify
 Attribution is appreciated via a link back to the original repository: https://github.com/pepperize/java-skills.
 
 The skill collection is provided "as is", without warranties or conditions of any kind. As summarized from the Apache License 2.0 disclaimer and limitation of liability, except where required by applicable law or agreed in writing, Pepperize UG is not responsible for harm, damages, or losses arising from use of the skill collection.
+
+## Enterprise Customization & Consulting
+
+This repository captures opinionated baseline conventions for modern Java and Spring Boot. In larger engineering organizations, however, AI coding agents often struggle when baseline framework rules collide with internal platform standards - such as proprietary Spring Boot starters, custom security filters, legacy monolith boundaries, or strict compliance requirements.
+
+The team at **[Pepperize](https://pepperize.com)** helps Platform Engineering teams, Java Architects, and engineering organizations turn generic AI coding assistants into deterministic, architecture-compliant teammates:
+
+* **Custom Internal Skill Suites:** Codify your proprietary Spring starters, domain boundaries, internal API standards, and messaging conventions into private `SKILL.md` modules.
+* **Deterministic CI Guardrails:** Pair your agent skills with **ArchUnit** fitness functions, **Checkstyle/SpotBugs** rules, and **OpenRewrite** recipes so generated PRs are verified automatically before human review.
+* **Reproducible Eval Pipelines:** Build and maintain model-agnostic `evals/` suites to benchmark agent adherence across Java/Spring upgrades and prevent prompt drift.
+* **Agentic Readiness Workshops:** Half-day or multi-day architecture reviews with your Staff Engineers and Platform Leads to audit existing `AGENTS.md` / `CLAUDE.md` setups and eliminate AI-induced technical debt.
+
+**Evaluating this for your engineering org?** [Get in touch with Pepperize](https://pepperize.com) or reach out via GitHub to discuss an architecture workshop or custom skill buildout.
