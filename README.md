@@ -94,8 +94,7 @@ The skill collection is provided "as is", without warranties or conditions of an
 This repository captures opinionated baseline conventions for modern Java and Spring Boot. In larger engineering organizations, however, AI coding agents often struggle when baseline framework rules collide with internal platform standards – such as proprietary Spring Boot starters, custom security filters, legacy monolith boundaries, or strict compliance requirements.
 
 Instead of forking these skills, you can layer company-specific overrides on top of the baseline rules and enforce them with deterministic build checks. [See a working example](examples/custom-starter-override/README.md) pairing an internal error-factory rule (`java-request-validation`) with ArchUnit and MockMvc verification.
-
-In the Acme benchmark, all eight generated patches passed their HTTP contract checks. The local skill improved factory-policy compliance from **2/4 to 4/4** by telling the model which platform factory staff routes must use. [See the benchmark and run record](evals/benchmarks/acme-local-skill/README.md#result).
+In the benchmark of the example, all eight generated patches passed their HTTP contract checks. The local skill improved factory-policy compliance from **2/4 to 4/4** by telling the model which platform factory staff routes must use. [See the benchmark and run record](evals/benchmarks/acme-local-skill/README.md#result).
 
 The team at **[Pepperize](https://pepperize.com)** helps platform teams and Java architects encode their standards in agent skills and verify specific rules in CI:
 
