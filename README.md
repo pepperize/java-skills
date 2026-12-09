@@ -91,9 +91,11 @@ The skill collection is provided "as is", without warranties or conditions of an
 
 ## Enterprise Customization & Consulting
 
-This repository captures opinionated baseline conventions for modern Java and Spring Boot. In larger engineering organizations, however, AI coding agents often struggle when baseline framework rules collide with internal platform standards - such as proprietary Spring Boot starters, custom security filters, legacy monolith boundaries, or strict compliance requirements.
+This repository captures opinionated baseline conventions for modern Java and Spring Boot. In larger engineering organizations, however, AI coding agents often struggle when baseline framework rules collide with internal platform standards – such as proprietary Spring Boot starters, custom security filters, legacy monolith boundaries, or strict compliance requirements.
 
-The team at **[Pepperize](https://pepperize.com)** helps Platform Engineering teams, Java Architects, and engineering organizations turn generic AI coding assistants into deterministic, architecture-compliant teammates:
+Instead of forking these skills, you can layer company-specific overrides on top of the baseline rules and enforce them with deterministic build checks. [See a working example](examples/custom-starter-override/README.md) pairing an internal error-factory rule (`java-request-validation`) with ArchUnit and MockMvc verification.
+
+The team at **[Pepperize](https://pepperize.com)** helps platform teams and Java architects encode their standards in agent skills and verify specific rules in CI:
 
 * **Custom Internal Skill Suites:** Codify your proprietary Spring starters, domain boundaries, internal API standards, and messaging conventions into private `SKILL.md` modules.
 * **Deterministic CI Guardrails:** Pair your agent skills with **ArchUnit** fitness functions, **Checkstyle/SpotBugs** rules, and **OpenRewrite** recipes so generated PRs are verified automatically before human review.
