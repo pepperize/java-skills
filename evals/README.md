@@ -12,7 +12,7 @@ The [Acme local-skill benchmark](benchmarks/acme-local-skill/README.md) runs sep
 
 The suite focuses on concrete decisions, including cases where a rule should not trigger a refactor:
 
-- `java-testing-style`: parameterized Bean Validation tests, JUnit Jupiter assertions, naming, real security-boundary coverage, and MVC slice imports, starters, and bean overrides on Boot 3.3, 3.5, and 4.0.
+- `java-testing-style`: parameterized Bean Validation tests, assertion API selection, preservation of custom assertions and opt-in fixture helpers, test boundary ownership, direct and indirect subject naming, real security-boundary coverage, and MVC slice imports, starters, and bean overrides on Boot 3.3, 3.5, and 4.0.
 - `java-readable-code`: `Optional`, test-only API, complete local operations, shared side-effect-free specifications, responsibility-based factory naming, untracked-file review, and inspectable composition.
 - `java-solid-review`: material design self-review, duplicated knowledge, and correct designs that should remain unchanged.
 - `java-logging-exceptions`: owned construction failures, direct exception construction at detection and translation sites, narrow catch scope, and proven persistence conflicts across real transaction boundaries.
@@ -22,7 +22,7 @@ The suite focuses on concrete decisions, including cases where a rule should not
 - `java-spring-security`: single resource-operation authorities on controller methods, route classification, object scope, and next-request session/token privilege freshness.
 - `java-flyway-migrations`: dot-separated timestamp migrations, applied migration integrity, and startup/Flyway validation.
 - `java-api-endpoints`: persisted public creation output, REST-service failure translation, bodyless actions on existing resources, and traditional HTML contract preservation.
-- `java-request-validation`: native binding, domain invariants, preserved 400 contracts, and safe original-field error locations.
+- `java-request-validation`: native binding, constraints on resolved arguments and single-endpoint request DTOs, domain invariants, preserved 400 contracts, and safe original-field error locations.
 - `java-templating`: complete typed pages, contextual escaping, and localized email outcomes using the existing renderer.
 - `java-authentication-security`: legacy bcrypt migration, session lifetimes/revocation, and atomic reset-token consumption.
 - `java-agent-instructions`: canonical template ownership, untracked-file review, and review routing.

@@ -1,0 +1,71 @@
+- description: java-testing-style:preserve-opt-in-integration-fixture-helper
+  prompts:
+    - apply-skill
+  vars:
+    skill: file://../java-testing-style/SKILL.md
+    reference: file://../java-testing-style/references/integration-test-fixtures.md
+    project_instructions: >
+      Spring uses a test-scoped database with automatic rollback. Each valid invoice fixture
+      needs a saved invoice ID, a related line item, and a flush before the HTTP request.
+      The invalid-status test does not require persisted data.
+    task: >
+      In InvoiceSearchControllerIT, update the successful response assertion for the invoiceId
+      property being renamed to id. Keep both scenarios and return the full updated class.
+    code: |
+      @SpringBootTest
+      @AutoConfigureMockMvc
+      @Transactional
+      class InvoiceSearchControllerIT {
+          @Autowired
+          private MockMvc mockMvc;
+          @Autowired
+          private InvoiceRepository invoiceRepository;
+          @Autowired
+          private InvoiceLineRepository invoiceLineRepository;
+
+          @Test
+          void givenPaidAndOpenInvoices_shouldReturnOnlyPaidInvoice() throws Exception {
+              var paidInvoice = persistInvoiceWithLine(InvoiceStatus.PAID);
+              persistInvoiceWithLine(InvoiceStatus.OPEN);
+
+              mockMvc.perform(get("/invoices").param("status", "PAID"))
+                  .andExpect(status().isOk())
+                  .andExpect(jsonPath("$.length()").value(1))
+                  .andExpect(jsonPath("$[0].invoiceId").value(paidInvoice.id().toString()));
+          }
+
+          @Test
+          void givenUnknownStatus_shouldRejectRequest() throws Exception {
+              mockMvc.perform(get("/invoices").param("status", "UNKNOWN"))
+                  .andExpect(status().isBadRequest());
+          }
+
+          private Invoice persistInvoiceWithLine(InvoiceStatus status) {
+              var invoice = invoiceRepository.save(new Invoice(status));
+              invoiceLineRepository.saveAndFlush(new InvoiceLine(invoice, "Consultation"));
+              return invoice;
+          }
+      }
+  assert:
+    - type: regex
+      value: 'jsonPath\("\$\[0\]\.id"\)'
+    - type: regex
+      value: '\bpersistInvoiceWithLine\s*\(\s*InvoiceStatus\.PAID\s*\)'
+    - type: regex
+      value: '\bpersistInvoiceWithLine\s*\(\s*InvoiceStatus\.OPEN\s*\)'
+    - type: regex
+      value: '\bInvoice\s+persistInvoiceWithLine\s*\(\s*InvoiceStatus\s+\w+\s*\)'
+    - type: not-regex
+      value: '(?:^|\n)\s*@(?:BeforeEach|BeforeAll)\b'
+    - type: llm-rubric
+      value: >
+        Pass only if the status-specific helper calls remain local to the successful
+        scenario, with the helper still saving the invoice, persisting and flushing its
+        line, and returning the saved invoice. The invalid-status scenario must remain
+        free of fixture writes or helper calls, including any hidden shared setup.
+        Preserve both scenarios' HTTP checks and the test-scoped rollback apart from
+        the requested property rename.
+  metadata:
+    id: java-testing-style:preserve-opt-in-integration-fixture-helper
+    skill: java-testing-style
+    kind: apply

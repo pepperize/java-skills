@@ -28,6 +28,7 @@ Install the collection if you want to use `java-agent-instructions` to set up su
 - `java-domain-clarification`: clarification workflow before domain-sensitive implementation changes.
 - `java-clean-architecture`: Clean Architecture guidance for Java projects. This skill is guarded and should only be used when the project's main instruction file explicitly states Clean Architecture.
 - `java-ddd-architecture`: DDD guidance for Java projects, including Spring configuration placement and Spring web boundary naming. This skill is guarded and should only be used when the project's main instruction file explicitly states DDD or Domain-Driven Design.
+- `java-architecture-guardrails`: standalone ArchUnit CLI for project-defined layer dependencies, package-slice cycles, and legacy baselines. [Build and use the CLI](java-architecture-guardrails/references/cli.md).
 - `java-spring-security`: Spring Security authorization conventions for controller boundaries, capabilities, roles, and object-scoped permissions.
 - `java-flyway-migrations`: Flyway migration creation and timestamp-based version naming conventions.
 - `java-api-endpoints`: REST resource responsibilities, separate request/output contracts, authoritative persisted output, and HTTP responses, with a worked Spring MVC example.
@@ -56,6 +57,8 @@ Architecture skills are intentionally conditional. They should not be activated 
 Use `java-clean-architecture` only when `AGENTS.md`, `CLAUDE.md`, or the project's equivalent main instruction file explicitly states that the project uses Clean Architecture.
 
 Use `java-ddd-architecture` only when the main instruction file explicitly states that the project uses DDD or Domain-Driven Design.
+
+The Java verification workflow runs the guardrails CLI after production changes when the skill is available. The agent checks the project's declared policy or runs an advisory slice-cycle scan without adding policy files, tests, or dependencies to the target project. Running the CLI does not activate either architecture skill.
 
 ## Local Installation
 

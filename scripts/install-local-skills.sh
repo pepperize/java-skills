@@ -6,6 +6,7 @@ skills_dir="${AGENTS_SKILLS_DIR:-$HOME/.agents/skills}"
 
 skills=(
   java-clean-architecture
+  java-architecture-guardrails
   java-ddd-architecture
   java-readable-code
   java-testing-style

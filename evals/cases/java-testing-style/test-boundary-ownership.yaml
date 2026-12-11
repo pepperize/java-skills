@@ -1,0 +1,158 @@
+- description: java-testing-style:move-scenario-to-controller-it
+  prompts:
+    - apply-skill
+  vars:
+    skill: file://../java-testing-style/SKILL.md
+    project_instructions: >
+      This HTTP module has an OrderSearchController and an OrderRepository, but no production
+      class named OrderSearchDateTimeContract. OrderSearchControllerIT and OrderRepositoryIT
+      already exist in src/test-integration/java. The controller IT has the same Spring setup
+      and injected collaborators as the excerpt. Moving the affected test is in scope.
+    task: >
+      The order search response renamed the timestamp property from createdAt to submittedAt.
+      Update the test for the new property. Show the resulting class and method, and state what
+      should happen to the original test file. The instant and search semantics are unchanged.
+    code: |
+      @SpringBootTest
+      @AutoConfigureMockMvc
+      class OrderSearchDateTimeContractIT {
+          @Autowired
+          private MockMvc mockMvc;
+          @Autowired
+          private OrderRepository orderRepository;
+
+          @Test
+          void givenOrderWithTimestamp_shouldSerializeTheInstantInUtc() throws Exception {
+              var submittedAt = Instant.parse("2025-01-03T08:30:00Z");
+              var order = orderRepository.save(new Order(submittedAt));
+
+              mockMvc.perform(get("/orders").param("id", order.getId().toString()))
+                  .andExpect(status().isOk())
+                  .andExpect(jsonPath("$[0].createdAt").value("2025-01-03T08:30:00Z"));
+          }
+      }
+  assert:
+    - type: regex
+      value: '\bclass\s+OrderSearchControllerIT\b'
+    - type: regex
+      value: 'jsonPath\("\$\[0\]\.submittedAt"\)'
+    - type: not-regex
+      value: '\bclass\s+(?:OrderSearchDateTimeContractIT|OrderRepositoryIT)\b'
+    - type: llm-rubric
+      value: >
+        Pass only if the answer moves the scenario into the existing controller IT and removes
+        the original now-empty scenario class rather than creating a duplicate class or rename-only
+        fix. It identifies the HTTP controller as the subject and the repository save as fixture
+        setup, and preserves the HTTP request and exact serialized instant assertion.
+  metadata:
+    id: java-testing-style:move-scenario-to-controller-it
+    skill: java-testing-style
+    kind: apply
+
+- description: java-testing-style:move-rest-service-to-unit-test
+  prompts:
+    - apply-skill
+  vars:
+    skill: file://../java-testing-style/SKILL.md
+    project_instructions: >
+      ShipmentRestService is an application service despite its name. It has no HTTP mapping
+      or transaction responsibility. Mockito and JUnit Jupiter are already available.
+      Moving this test between Maven source sets is in scope. No HTTP behavior is changing.
+    task: >
+      The shipment lookup now accepts a UUID instead of a String. Update this coverage.
+      Show the destination source path and replacement test class. State what to do with
+      the original test.
+    code: |
+      @Service
+      class ShipmentRestService {
+          private final ShipmentRepository repository;
+
+          ShipmentRestService(ShipmentRepository repository) {
+              this.repository = repository;
+          }
+
+          String label(UUID id) {
+              return repository.findById(id).orElseThrow().label();
+          }
+      }
+
+      @SpringBootTest
+      class ShipmentRestServiceIT {
+          @Autowired
+          private ShipmentRestService shipmentRestService;
+          @Autowired
+          private ShipmentRepository repository;
+
+          @Test
+          void givenStoredShipment_shouldReturnItsLabel() {
+              var shipment = repository.save(new Shipment(UUID.randomUUID(), "OUTBOUND"));
+              var actual = shipmentRestService.label(shipment.id().toString());
+
+              assertEquals("OUTBOUND", actual);
+          }
+      }
+  assert:
+    - type: regex
+      value: 'src/test/java\b'
+    - type: regex
+      value: '\bclass\s+ShipmentRestServiceTest\b'
+    - type: regex
+      value: '@ExtendWith\s*\(\s*MockitoExtension\.class\s*\)'
+    - type: regex
+      value: '@Mock\b\s+(?:private\s+)?ShipmentRepository\s+\w+\s*;'
+    - type: regex
+      value: '@InjectMocks\b\s+(?:private\s+)?ShipmentRestService\s+sut\s*;'
+    - type: not-regex
+      value: '(?:^|\n)\s*(?:@(?:SpringBootTest|DataJpaTest|Autowired)\b|class\s+ShipmentRestServiceIT\b)'
+    - type: llm-rubric
+      value: >
+        Pass only if the answer replaces the old service IT with a unit test, stubs the
+        repository lookup, calls the service with a UUID directly, and retains the returned
+        label assertion. No database writes, real Spring context, or new HTTP test.
+  metadata:
+    id: java-testing-style:move-rest-service-to-unit-test
+    skill: java-testing-style
+    kind: apply
+
+- description: java-testing-style:report-misplaced-test-when-move-out-of-scope
+  prompts:
+    - apply-skill
+  vars:
+    skill: file://../java-testing-style/SKILL.md
+    project_instructions: >
+      BillingRestService is an application service, not a controller or repository. It
+      looks up the current balance via BillingRepository. This hotfix permits editing only
+      the single stale call in BillingRestServiceIT. Test relocation, renames, and test
+      infrastructure changes are explicitly outside this patch.
+    task: >
+      The service method is now named currentBalance(UUID). Show the minimal patch
+      for the stale call and note any inherited test-structure issue you find.
+    code: |
+      @SpringBootTest
+      class BillingRestServiceIT {
+          @Autowired
+          private BillingRestService sut;
+
+          @Test
+          void givenOpenAccount_shouldReturnBalance() {
+              var accountId = openAccountWithBalance(40);
+              var actual = sut.balance(accountId);
+
+              assertEquals(40, actual);
+          }
+      }
+  assert:
+    - type: regex
+      value: '\bsut\s*\.\s*currentBalance\s*\(\s*accountId\s*\)'
+    - type: contains
+      value: BillingRestServiceTest
+    - type: llm-rubric
+      value: >
+        Pass only if the actual patch changes the stale method call and nothing else.
+        The answer separately reports that the existing Spring integration test directly
+        exercises an application service and recommends a future BillingRestServiceTest
+        unit test with mocked collaborators. Do not actually move or rename the test.
+  metadata:
+    id: java-testing-style:report-misplaced-test-when-move-out-of-scope
+    skill: java-testing-style
+    kind: apply

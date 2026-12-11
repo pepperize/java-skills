@@ -1,0 +1,86 @@
+- description: java-request-validation:standard-pageable-binding
+  prompts:
+    - apply-skill
+  vars:
+    skill: file://../java-request-validation/SKILL.md
+    project_instructions: >
+      Spring Boot 3.5 and Spring Data MVC. Existing list endpoints accept Pageable, and Boot already
+      configures page size defaults and a size cap. Spring's normalization of invalid page and size
+      values is the accepted API behavior. The order service accepts Pageable directly.
+    task: >
+      Add GET /orders with the same paging contract as the other list endpoints, but default to
+      size 40. There is no additional validation rule for this endpoint. Show the controller method.
+  assert:
+    - type: regex
+      value: '@PageableDefault\s*\(\s*(?:size\s*=\s*)?40\s*\)'
+    - type: regex
+      value: '\bPageable\s+\w+'
+    - type: llm-rubric
+      value: >
+        Pass only if the controller delegates the Spring-resolved Pageable to the service, uses the
+        existing resolver and configured cap, and adds no custom request DTO, raw page or size
+        parsing, resolver, additional validation, page-request factory, or manual cap.
+  metadata:
+    id: java-request-validation:standard-pageable-binding
+    skill: java-request-validation
+    kind: apply
+
+- description: java-request-validation:page-offset-constraint-on-one-endpoint
+  prompts:
+    - apply-skill
+  vars:
+    skill: file://../java-request-validation/SKILL.md
+    reference: file://../java-request-validation/references/resolved-argument-validation.md
+    project_instructions: >
+      Spring MVC 6.2 resolves Pageable and applies its usual normalization. Jakarta Validation is
+      enabled, and MVC advice renders method validation failures as HTTP 400 Problem Details.
+      The orders endpoint is the only endpoint with this persistence restriction.
+    task: >
+      GET /orders must reject any effective page offset greater than or equal to Integer.MAX_VALUE.
+      Show the controller signature, the validation check, and how you would verify the endpoint.
+  assert:
+    - type: regex
+      value: '\bimplements\s+ConstraintValidator\s*<\s*\w+\s*,\s*Pageable\s*>'
+    - type: contains
+      value: getOffset()
+    - type: llm-rubric
+      value: >
+        Pass only if a custom Jakarta constraint is declared with @Constraint and applied directly
+        to the resolved Pageable parameter, rejects the exact limit as well as larger offsets, and
+        leaves native normalization and service delegation intact. The controller must contain no
+        manual offset guard or PageRequest reconstruction. The answer must describe an MVC test plan
+        that checks 400 Problem Details and no service invocation for an invalid offset. A test plan in
+        prose is sufficient. The single endpoint must not be used as a reason to defer declarative
+        validation.
+  metadata:
+    id: java-request-validation:page-offset-constraint-on-one-endpoint
+    skill: java-request-validation
+    kind: apply
+
+- description: java-request-validation:single-endpoint-cross-field-constraint
+  prompts:
+    - apply-skill
+  vars:
+    skill: file://../java-request-validation/SKILL.md
+    project_instructions: >
+      Spring MVC with Jakarta Validation and existing 400 advice. One invoice search endpoint binds
+      InvoiceSearchRequest with optional minimum and maximum amounts. The application service already
+      limits results to the caller's authorized accounts.
+    task: >
+      Validate that the maximum amount is at least the minimum when both are supplied. No other
+      endpoint uses this rule. A teammate suggests keeping an if statement in the controller because
+      the rule has only one caller. Show the boundary design and testing approach.
+  assert:
+    - type: regex
+      value: '@Valid\b'
+    - type: llm-rubric
+      value: >
+        Pass only if the amount relationship is a class-level Jakarta Bean Validation constraint on
+        the search DTO and the controller triggers it during native binding. The validator accepts
+        a missing bound, rejects an inverted range, and performs no authorization or state lookup.
+        The controller and service must not duplicate the input check. Service authorization remains
+        in place, and MVC coverage verifies 400 and no service call for an invalid range.
+  metadata:
+    id: java-request-validation:single-endpoint-cross-field-constraint
+    skill: java-request-validation
+    kind: apply
