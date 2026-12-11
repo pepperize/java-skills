@@ -1,6 +1,6 @@
 ---
 name: java-testing-style
-description: Use when writing, changing, or fixing Java tests, doing TDD, choosing unit versus integration coverage, configuring Spring Boot test slices such as MockMvc, or selecting Maven/Gradle verification scope.
+description: Use when testing or verifying Java changes, including TDD, unit and integration test coverage, Spring Boot test slices, Maven or Gradle verification, and architecture checks after production changes.
 ---
 
 # Java Testing Style
@@ -329,6 +329,8 @@ For request binding and API response changes, use `java-request-validation` and 
 ## Verification
 
 Run the narrowest command that credibly verifies the change before broadening.
+
+After changing production Java, run the [architecture guardrails workflow](../java-architecture-guardrails/SKILL.md) before finalizing when the skill is available. If this skill is installed as a symlink, resolve its real path before looking for the sibling skill in the suite checkout. Reuse production bytecode from normal verification when current.
 
 For database, configuration, migration, dependency, template, or resource changes that can affect application boot, include project-documented startup verification in the final verification scope, not just unit tests.
 

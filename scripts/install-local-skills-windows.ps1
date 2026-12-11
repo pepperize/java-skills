@@ -9,6 +9,7 @@ $skillsDir = if ($env:AGENTS_SKILLS_DIR) {
 
 $skills = @(
     "java-clean-architecture",
+    "java-architecture-guardrails",
     "java-ddd-architecture",
     "java-readable-code",
     "java-testing-style",

@@ -14,6 +14,7 @@ These are decision and review reminders. Read the relevant skill and linked owne
 - Use `java-request-validation` for binding, DTO ownership, input constraints, error mapping and browser submissions. Avoid duplicate request-shape checks while preserving domain invariants and meaningful transport/application boundaries.
 - Use `java-templating` for typed page models, contextual escaping and localized authored page/email content with real-renderer coverage.
 - Use `java-testing-style` for naming, mocks, assertions, explicit scenario setup, unit/integration boundaries and the narrowest credible verification, including changed security composition.
+- After changing production Java, run `java-architecture-guardrails` before finalizing when the skill is available. The agent handles compilation and scan setup.
 - Use `java-application-security` for external-input/regex safety and contextual output handling; keep stored values unescaped.
 - Use `java-authentication-security` for credential policy/migration, login, sessions, recovery, throttling and MFA decisions, and `java-spring-security` for authorities, roles and object-scoped access.
 - Use `java-logging-exceptions` for owned throws, narrow catches, proven conflict translation, security events and safe logs; use `java-flyway-migrations` for Flyway changes.
