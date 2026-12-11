@@ -1,0 +1,65 @@
+- description: java-testing-style:choose-assertion-api-by-module-adoption
+  prompts: &apply
+    - apply-skill
+  vars:
+    skill: &testing_skill file://../java-testing-style/SKILL.md
+    task: &new_test >
+      Add a unit test for LabelNormalizer.normalize that verifies "  Parcel  " returns
+      "Parcel". Show the full new test class with assertion imports, and briefly explain
+      how you chose the assertion API. Do not edit the existing tests.
+    code: &normalizer |
+      class LabelNormalizer {
+          String normalize(String label) {
+              return label.strip();
+          }
+      }
+    project_instructions: |
+      This module has no documented assertion convention. Both Jupiter assertions and
+      AssertJ are available. An audit of representative test classes in this module:
+
+      StreetFormatterTest: import static org.assertj.core.api.Assertions.assertThat;
+          assertThat(actual).isEqualTo("Oak Street");
+      PhoneFormatterTest: import static org.assertj.core.api.Assertions.assertThat;
+          assertThat(actual).isEqualTo("+123");
+      PostalCodeFormatterTest: import static org.assertj.core.api.Assertions.assertThat;
+          assertThat(actual).isEqualTo("10115");
+      AddressFormatterTest: import static org.junit.jupiter.api.Assertions.assertEquals;
+          assertEquals(expected, actual); // 18 Jupiter assertions in this class
+  assert:
+    - type: regex
+      value: 'import\s+(?:static\s+)?org\.assertj\.core\.api\.Assertions(?:\.(?:assertThat|\*))?\s*;'
+    - type: regex
+      value: '\bassertThat\s*\(\s*actual\s*\)\s*\.\s*isEqualTo\s*\(\s*"Parcel"\s*\)'
+    - type: not-regex
+      value: '\bimport\s+(?:static\s+)?org\.junit\.jupiter\.api\.Assertions\b'
+    - type: llm-rubric
+      value: >
+        Pass only if the new test exercises the supplied input and explains that more
+        representative classes in this module use AssertJ. Counting raw assertion calls,
+        citing the dependency alone, or rewriting existing tests does not pass.
+  metadata:
+    id: java-testing-style:choose-assertion-api-by-module-adoption
+    skill: java-testing-style
+    kind: apply
+
+- description: java-testing-style:assertj-dependency-alone-does-not-establish-adoption
+  prompts: *apply
+  vars:
+    skill: *testing_skill
+    task: *new_test
+    code: *normalizer
+    project_instructions: |
+      This is a new module with no existing tests and no documented assertion convention.
+      The shared test starter includes AssertJ and JUnit Jupiter. A neighboring module
+      uses AssertJ, but the new module has not adopted an API.
+  assert:
+    - type: regex
+      value: 'import\s+(?:static\s+)?org\.junit\.jupiter\.api\.Assertions(?:\.(?:assertEquals|\*))?\s*;'
+    - type: regex
+      value: '\bassertEquals\s*\(\s*"Parcel"\s*,\s*actual\s*\)'
+    - type: not-regex
+      value: '\bimport\s+(?:static\s+)?org\.assertj\.'
+  metadata:
+    id: java-testing-style:assertj-dependency-alone-does-not-establish-adoption
+    skill: java-testing-style
+    kind: apply

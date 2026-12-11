@@ -1,0 +1,106 @@
+- description: java-testing-style:preserve-jupiter-domain-assertion
+  prompts:
+    - apply-skill
+  vars:
+    skill: file://../java-testing-style/SKILL.md
+    project_instructions: >
+      This module uses JUnit Jupiter assertions. A canceled order records the supplied
+      instant and has status CANCELLED.
+    task: >
+      Update this test to call cancelAt instead of cancel. The argument and behavior
+      are unchanged. Return the updated test class, including the assertion code.
+    code: |
+      class OrderTest {
+          @Test
+          void givenOpenOrder_shouldRecordCancellation() {
+              var sut = Order.open();
+              var cancelledAt = Instant.parse("2025-01-03T08:30:00Z");
+              var actual = sut.cancel(cancelledAt);
+
+              assertOrderCancelledAt(cancelledAt, actual);
+          }
+
+          private static void assertOrderCancelledAt(Instant expected, Order actual) {
+              assertNotNull(actual, "cancelled order");
+              assertAll("cancelled order",
+                  () -> assertEquals(OrderStatus.CANCELLED, actual.status(), "status"),
+                  () -> assertEquals(expected, actual.cancelledAt(), "cancelledAt")
+              );
+          }
+      }
+  assert:
+    - type: regex
+      value: '\bsut\s*\.\s*cancelAt\s*\(\s*cancelledAt\s*\)'
+    - type: regex
+      value: '\bassertOrderCancelledAt\s*\(\s*cancelledAt\s*,\s*actual\s*\)'
+    - type: regex
+      value: '\bvoid\s+assertOrderCancelledAt\s*\(\s*Instant\s+\w+\s*,\s*Order\s+\w+\s*\)'
+    - type: llm-rubric
+      value: >
+        Pass only if the existing test-only domain assertion stays in use. Its helper
+        checks non-null before dereferencing, retains separate labeled Jupiter status
+        and timestamp comparisons, and uses the caller's expected instant. Inlining,
+        collapsing to a boolean, side effects, or assertion API migration do not pass.
+  metadata:
+    id: java-testing-style:preserve-jupiter-domain-assertion
+    skill: java-testing-style
+    kind: apply
+
+- description: java-testing-style:preserve-assertj-domain-assertion
+  prompts:
+    - apply-skill
+  vars:
+    skill: file://../java-testing-style/SKILL.md
+    project_instructions: >
+      This module uses AssertJ. ShipmentAssert is a shared test-only assertion class
+      used by other tests in this module.
+    task: >
+      Update this test to call dispatchAt instead of dispatch. The argument and behavior
+      are unchanged. Show the updated test and the resulting assertion implementation,
+      even if the assertion class does not need edits.
+    code: |
+      class ShipmentTest {
+          @Test
+          void givenPendingShipment_shouldRecordDispatch() {
+              var sut = Shipment.pending();
+              var dispatchedAt = Instant.parse("2025-01-03T08:30:00Z");
+              var actual = sut.dispatch(dispatchedAt);
+
+              assertThatShipment(actual).isDispatchedAt(dispatchedAt);
+          }
+      }
+
+      final class ShipmentAssert extends AbstractAssert<ShipmentAssert, Shipment> {
+          private ShipmentAssert(Shipment actual) {
+              super(actual, ShipmentAssert.class);
+          }
+
+          static ShipmentAssert assertThatShipment(Shipment actual) {
+              return new ShipmentAssert(actual);
+          }
+
+          ShipmentAssert isDispatchedAt(Instant expected) {
+              isNotNull();
+              assertThat(actual.status()).as("shipment status").isEqualTo(ShipmentStatus.DISPATCHED);
+              assertThat(actual.dispatchedAt()).as("dispatch time").isEqualTo(expected);
+              return this;
+          }
+      }
+  assert:
+    - type: regex
+      value: '\bsut\s*\.\s*dispatchAt\s*\(\s*dispatchedAt\s*\)'
+    - type: regex
+      value: '\bassertThatShipment\s*\(\s*actual\s*\)\s*\.\s*isDispatchedAt\s*\(\s*dispatchedAt\s*\)'
+    - type: regex
+      value: '\bclass\s+ShipmentAssert\s+extends\s+AbstractAssert\s*<'
+    - type: llm-rubric
+      value: >
+        Pass only if the test keeps using the shared actual-first AssertJ assertion.
+        The assertion checks non-null before dereferencing, separately labels and checks
+        both status and the caller's expected dispatch time, and remains chainable.
+        Inlining, collapsing to a boolean, side effects, or assertion API migration
+        do not pass.
+  metadata:
+    id: java-testing-style:preserve-assertj-domain-assertion
+    skill: java-testing-style
+    kind: apply

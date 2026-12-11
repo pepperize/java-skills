@@ -1,0 +1,64 @@
+- description: java-testing-style:direct-and-indirect-sut
+  prompts:
+    - apply-skill
+  vars:
+    skill: file://../java-testing-style/SKILL.md
+    task: >
+      Review the naming in these three Spring integration test excerpts and return all three
+      corrected excerpts, including the fields and test methods. Keep the existing Spring setup,
+      entry points, and assertions. Make only changes needed to follow the skill.
+    code: |
+      class OrderRestControllerIT {
+          @Autowired
+          private MockMvc mockMvc;
+
+          @Test
+          void givenUnknownOrder_shouldReturnNotFound() throws Exception {
+              mockMvc.perform(get("/api/v1/orders/42"))
+                  .andExpect(status().isNotFound());
+          }
+      }
+
+      class ReturnRestControllerIT {
+          @Autowired
+          private WebTestClient sut;
+
+          @Test
+          void givenUnknownReturn_shouldReturnNotFound() {
+              sut.get().uri("/api/v1/returns/42").exchange()
+                  .expectStatus().isNotFound();
+          }
+      }
+
+      class OrderRepositoryIT {
+          @Autowired
+          private OrderRepository orderRepository;
+
+          @Test
+          void givenUnknownId_shouldReturnEmpty() {
+              var actual = orderRepository.findById(42L);
+
+              assertTrue(actual.isEmpty());
+          }
+      }
+  assert:
+    - type: regex
+      value: '\bMockMvc\s+mockMvc\s*;'
+    - type: regex
+      value: '\bmockMvc\s*\.\s*perform\s*\('
+    - type: regex
+      value: '\bWebTestClient\s+webTestClient\s*;'
+    - type: regex
+      value: '\bwebTestClient\s*\.\s*get\s*\('
+    - type: regex
+      value: '\bOrderRepository\s+sut\s*;'
+    - type: regex
+      value: '\bsut\s*\.\s*findById\s*\('
+    - type: not-regex
+      value: '\b(?:MockMvc|WebTestClient|OrderRestController|ReturnRestController)\s+sut\s*;'
+    - type: not-regex
+      value: '\b(?:OrderRestController|ReturnRestController)\s+\w+\s*;'
+  metadata:
+    id: java-testing-style:direct-and-indirect-sut
+    skill: java-testing-style
+    kind: apply
