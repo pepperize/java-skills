@@ -9,6 +9,8 @@ description: Implement or review Java HTTP binding, request DTO validation, vali
 
 Inspect the installed Java/Spring version, serializers, binding/coercion settings, validation provider, controller signatures, error handlers, and submission contract. Reuse them. Preserve published unknown-field, media-type, error-collection, normalization, and compatibility behavior unless changing it is requested. Do not introduce a reflection hydrator, DTO registry, servlet filter, or custom argument resolver when framework binding already satisfies the requirement.
 
+Start with Spring’s built-in binding for standard request shapes. Before adding explicit parameters, a request DTO, or a custom resolver, check comparable endpoints and the Spring APIs available in the project’s build. For pagination, prefer Spring Data’s `Pageable` and use `@PageableDefault` for endpoint defaults when the resolver’s normalization matches the API contract. Add custom validation only for a requirement the built-in mechanism does not cover, such as a persistence limit on the effective offset.
+
 ## Spring MVC Request Processing
 
 For servlet-based Spring MVC, distinguish framework processing from application collaboration:
@@ -55,6 +57,7 @@ These excerpts assume existing collaborators and a protected endpoint with metho
 
 ## Validation Ownership
 
+- Express side-effect-free HTTP input constraints with Jakarta Bean Validation at the request boundary, even when only one endpoint uses them. Keep Spring's resolved argument type when it already represents the input. Use built-in constraints where they fit and a custom constraint for computed inputs or relationships between fields. Apply a direct constraint to a framework-resolved parameter such as `Pageable`, or apply `@Valid` to a request DTO with field or class-level constraints. Verify through MVC that invalid input returns the established validation response before the service is called. Read [resolved argument examples](references/resolved-argument-validation.md) when adding constraints to framework-resolved arguments or validating relationships between bound fields.
 - Validate external request shape at the entry boundary: required values, nullability, types, lengths, formats, supported values, and input-only cross-field rules. For MVC JSON bodies, prefer typed `@RequestBody` plus Bean Validation with `@Valid` or the project's validation groups.
 - Do not repeat already-validated request syntax in services or repositories. Other actual entry points such as imports, jobs, and CLI adapters validate their external data at their own boundary. Do not add service checks for hypothetical callers.
 - Preserve domain invariants required for every caller. Uniqueness, ownership, permissions and lifecycle transitions need the operation's current state and, where appropriate, transactional/database enforcement; DTO validation alone is insufficient.

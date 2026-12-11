@@ -22,7 +22,7 @@ The suite focuses on concrete decisions, including cases where a rule should not
 - `java-spring-security`: single resource-operation authorities on controller methods, route classification, object scope, and next-request session/token privilege freshness.
 - `java-flyway-migrations`: dot-separated timestamp migrations, applied migration integrity, and startup/Flyway validation.
 - `java-api-endpoints`: persisted public creation output, REST-service failure translation, bodyless actions on existing resources, and traditional HTML contract preservation.
-- `java-request-validation`: native binding, domain invariants, preserved 400 contracts, and safe original-field error locations.
+- `java-request-validation`: native binding, constraints on resolved arguments and single-endpoint request DTOs, domain invariants, preserved 400 contracts, and safe original-field error locations.
 - `java-templating`: complete typed pages, contextual escaping, and localized email outcomes using the existing renderer.
 - `java-authentication-security`: legacy bcrypt migration, session lifetimes/revocation, and atomic reset-token consumption.
 - `java-agent-instructions`: canonical template ownership, untracked-file review, and review routing.
